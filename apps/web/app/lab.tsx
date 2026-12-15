@@ -9,7 +9,7 @@ addEventListener('message',e=>{
   const worker=new Worker(url)
   function end(data){worker.terminate();URL.revokeObjectURL(url);port.postMessage(data)}
   worker.onmessage=m=>end(m.data)
-  worker.onerror=()=>end({error:'Runtime could not start.'})
+  worker.onerror=e=>end({error:e.message||'Runtime could not start.'})
   worker.postMessage(e.data.input)
 },{once:true})
 </script>`
@@ -18,11 +18,12 @@ const runner=`
   try{
     let text=''
     if(kind==='python'){
+      const Sk=self.Sk
       Sk.configure({__future__:Sk.python3,execLimit:1200,output:s=>{
         if(text.length+s.length>2000)throw Error('Output limit exceeded')
         text+=s
       },read:()=>{throw Error('Imports are disabled')}})
-      await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<lab>',false,'amounts = ['+x+', '+y+']\\n'+code,true))
+      await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('main',false,'amounts = ['+x+', '+y+']\\n'+code,true))
     }else{
       const SQL=await initSqlJs()
       const db=new SQL.Database()

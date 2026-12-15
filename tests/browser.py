@@ -53,6 +53,11 @@ with sync_playwright() as w:
     click("← Course outline")
     click("Enrol free")
     p.get_by_text("Enrolled", exact=True).wait_for()
+    click("Start timed practice")
+    p.locator('input[name="motion"]').fill("4")
+    p.locator('input[name="traction"]').fill("27")
+    click("Finish practice")
+    p.get_by_text("2 of 2 correct", exact=True).wait_for()
     assert p.evaluate("document.body.scrollWidth") == 390
     click("Start lesson →")
     p.get_by_role("heading", name="Designing for acceleration").wait_for()
@@ -66,6 +71,8 @@ with sync_playwright() as w:
     click("Explore")
     assert p.evaluate("document.body.scrollWidth") == 390
     p.set_viewport_size({"width": 1280, "height": 820})
+    p.on("pageerror",lambda e:print("Page error",str(e)[:250]))
+    p.on("console",lambda msg:print("Console",msg.text[:250]) if msg.type=="error" else None)
     p.locator("article").filter(has_text="Python & SQL").locator("button").click()
     click("Enrol free")
     p.get_by_text("Enrolled", exact=True).wait_for()
@@ -78,7 +85,11 @@ with sync_playwright() as w:
 
         def execute(expected):
             click("Run code")
-            p.locator(".lab pre").filter(has_text=expected).wait_for(timeout=11000)
+            try:
+                p.locator(".lab pre").filter(has_text=expected).wait_for(timeout=11000)
+            except Exception:
+                print("Lab response",p.locator(".lab pre").inner_text()[:300])
+                raise
 
         execute("Try again")
         p.get_by_label("Lab code").fill(solution)

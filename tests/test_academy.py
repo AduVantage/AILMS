@@ -37,6 +37,50 @@ def register():
 
 
 class Academy(unittest.TestCase):
+    def test_mock_deadline(self):
+        a, _ = register()
+        b, _ = register()
+        url = "/api/mock/physics/1"
+        a.put("/api/courses/physics/enrol/1")
+        self.assertEqual(b.post(url + "/start").status_code, 403)
+        first = a.post(url + "/start").json()
+        self.assertEqual(a.post(url + "/start").json()["id"], first["id"])
+        body = dict(id=first["id"], answers=dict(motion=4, traction=27))
+        with patch(
+            "apps.api.review.time.time", return_value=__import__("time").time() + 400
+        ):
+            self.assertEqual(a.post(url + "/submit", json=body).status_code, 409)
+        result = a.post(url + "/submit", json=body).json()
+        self.assertTrue(all(q["correct"] for q in result["review"]))
+        body["answers"]["motion"] = 0
+        self.assertEqual(a.post(url + "/submit", json=body).json(), result)
+        self.assertEqual(
+            a.post(url + "/challenge", json={"message": "Check units"}).status_code, 200
+        )
+
+    @patch.dict(os.environ, SANDBOX_COURSES="analytics")
+    def test_sandbox_checkout(self):
+        from apps.api.commerce import settle
+
+        a, _ = register()
+        b, _ = register()
+        url = "/api/courses/analytics/checkout/1"
+        self.assertEqual(a.put("/api/courses/analytics/enrol/1").status_code, 403)
+        oid = a.put(url).json()["id"]
+        self.assertEqual(a.put(url).json()["id"], oid)
+        self.assertEqual(b.get("/api/account").json()["orders"], [])
+        with self.assertRaises(ValueError):
+            settle(oid, 1, "paid")
+        for _ in range(2):
+            settle(oid, 100, "paid")
+        self.assertEqual(a.get("/api/me").json()["enrolled"], ["analytics"])
+        settle(oid, 100, "refunded")
+        self.assertEqual(a.get("/api/me").json()["enrolled"], [])
+        with self.assertRaises(ValueError):
+            settle(oid, 100, "paid")
+        settle(b.put(url).json()["id"], 100, "cancelled")
+        self.assertEqual(b.get("/api/me").json()["enrolled"], [])
+
     def test_enrolment_and_access(self):
         a, creds = register()
         b, _ = register()

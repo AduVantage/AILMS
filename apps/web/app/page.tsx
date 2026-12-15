@@ -1,6 +1,7 @@
 'use client'
 import {useState,useEffect} from 'react'
 import Lab,{starter} from './lab'
+import {Mock,Receipts} from './review'
 
 type Control={label:string,min:number,max:number,initial:number}
 type Lesson={id:string,course:string,revision:number,title:string,topic:string,goal:string,body:string,formula:string,instruction:string,activity:{kind:string,controls:Control[]},check:{question:string,unit:string,hint:string}}
@@ -65,7 +66,7 @@ function Session({done,close}:{done:(user:User)=>void,close:()=>void}){
 }
 
 type Entry=Pick<Lesson,'id'|'title'|'goal'|'revision'>&{kind:string,preview:boolean}
-type Course={id:string,title:string,description:string,track:string,prerequisite:string,revision:number,modules:{title:string,lessons:Entry[]}[]}
+type Course={id:string,title:string,description:string,track:string,prerequisite:string,revision:number,sandbox:boolean,modules:{title:string,lessons:Entry[]}[]}
 const sequence=(c:Course)=>c.modules.flatMap(m=>m.lessons)
 
 export default function Academy(){
@@ -98,7 +99,13 @@ export default function Academy(){
   async function enrol(c:Course){
     if(!user){show(true);return}
     lock(true);fail('')
-    try{login(await request('courses/'+c.id+'/enrol/'+c.revision,{},'PUT'))}
+    try{
+      if(c.sandbox){
+        const order=await request('courses/'+c.id+'/checkout/'+c.revision,{},'PUT')
+        alert('Test order '+order.id+' · '+order.status+'. No money collected. Refresh after operator settlement.')
+      }
+      login(await request(c.sandbox?'me':'courses/'+c.id+'/enrol/'+c.revision,c.sandbox?undefined:{},c.sandbox?'GET':'PUT'))
+    }
     catch(err){fail((err as Error).message)}finally{lock(false)}
   }
   return <>
@@ -113,7 +120,7 @@ export default function Academy(){
       <Workspace key={lesson.id+'-'+user?.name} l={lesson} user={user} refresh={u=>login(previous=>previous===user?u:previous)} back={()=>open(null)} authorize={()=>show(true)}/>
       <div className="advance">{following?(joined(course)?
         <button disabled={busy} className="primary" onClick={()=>launch(following)}>Next lesson · {following.title} →</button>:
-        <button disabled={busy} className="primary" onClick={()=>enrol(course)}>{user?'Enrol free':'Sign in to enrol'} · {following.title}</button>):
+        <button disabled={busy} className="primary" onClick={()=>enrol(course)}>{user?(course.sandbox?'Test checkout · 100 units':'Enrol free'):'Sign in to enrol'} · {following.title}</button>):
         <button className="primary" onClick={()=>open(null)}>Review course progress →</button>}</div>
     </>:<>
       <button className="back" onClick={()=>choose(null)}>← Courses</button>
@@ -135,8 +142,8 @@ export default function Academy(){
         <progress aria-label="Course progress" max={entries.length} value={entries.filter(passed).length}/>
         <p>Prerequisite · {course.prerequisite}</p>
         <p>English · Web browser · Interactive practice</p>
-        <p>Free pilot enrolment. Optional tutoring uses test credits.</p>
-        {joined(course)?<strong>Enrolled</strong>:<button disabled={busy} className="primary" onClick={()=>enrol(course)}>{user?'Enrol free':'Sign in to enrol'}</button>}
+        <p>{course.sandbox?'Sandbox · 100 test units. No payment collected.':'Free pilot enrolment.'} Optional tutoring uses test credits.</p>
+        {joined(course)?<><strong>Enrolled</strong><Mock key={course.id} api={request} path={'mock/'+course.id+'/'+course.revision} entries={entries}/></>:<button disabled={busy} className="primary" onClick={()=>enrol(course)}>{user?(course.sandbox?'Test checkout':'Enrol free'):'Sign in to enrol'}</button>}
       </aside></div>
     </>:<>
       <div className="intro"><div><span className="tag">{mine?user?.name:'Interactive learning'}</span>
@@ -145,6 +152,7 @@ export default function Academy(){
         {mine&&<div className="stat"><strong>{active.flatMap(sequence).filter(independent).length}</strong> independent passes</div>}
       </div>
       <div className="search"><input type="search" aria-label="Search courses" placeholder="Search by subject, level or lesson" value={query} onChange={e=>search(e.target.value)}/></div>
+      {mine&&user&&<Receipts api={request}/>}
       <div className="grid">{visible.map(c=>{
         const all=sequence(c), first=all[0], done=all.filter(passed).length
         const next=all.find(e=>!passed(e))

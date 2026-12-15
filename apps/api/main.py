@@ -15,6 +15,9 @@ from .releases import live
 from .schema_v3 import enrolments
 from .db import engine
 from . import tutor
+from . import review, commerce
+from .schema_v2 import turns
+from .schema_v4 import orders
 from .schema_v1 import users, attempts, sessions, states
 
 app = FastAPI(title="AduVantage Academy", version="0.1.0")
@@ -130,7 +133,10 @@ def browse():
 
 @app.get("/api/courses")
 def outlines():
-    return [course.outline(lessons) for course in courses.values()]
+    return [
+        dict(course.outline(lessons), sandbox=commerce.sandbox(course.id))
+        for course in courses.values()
+    ]
 
 
 def memberships(db, uid):
@@ -142,13 +148,87 @@ def memberships(db, uid):
     }
 
 
-@app.put("/api/courses/{course}/enrol/{revision}")
-def enrol(course: str, revision: int, user=Depends(account)):
+def course_key(course, revision, user, require=False):
     if course not in courses:
         raise HTTPException(404, "Unknown course.")
     if courses[course].revision != revision:
         raise HTTPException(409, "Course changed. Reload to review the outline.")
     key = dict(learner=user.id, course=course, revision=revision)
+    if require:
+        with engine.connect() as db:
+            if course not in memberships(db, user.id):
+                raise HTTPException(403, "Enrol first.")
+    return key
+
+
+@app.get("/api/account")
+def receipts(user=Depends(account)):
+    with engine.connect() as db:
+        charges = (
+            db.execute(
+                select(
+                    turns.c.request_id,
+                    turns.c.lesson,
+                    turns.c.status,
+                    turns.c.provider,
+                    turns.c.tokens,
+                    turns.c.reply,
+                )
+                .filter_by(learner=user.id)
+                .order_by(turns.c.created.desc())
+            )
+            .mappings()
+            .all()
+        )
+        purchases = (
+            db.execute(
+                select(orders)
+                .filter_by(learner=user.id)
+                .order_by(orders.c.created.desc())
+            )
+            .mappings()
+            .all()
+        )
+    return dict(turns=[dict(r) for r in charges], orders=[dict(r) for r in purchases])
+
+
+@app.put("/api/courses/{course}/checkout/{revision}")
+def checkout(course: str, revision: int, user=Depends(account)):
+    key = course_key(course, revision, user)
+    with engine.connect() as db:
+        if course in memberships(db, user.id):
+            raise HTTPException(409, "Already enrolled.")
+    return commerce.checkout(key)
+
+
+@app.get("/api/mock/{course}/{revision}")
+def progress(course: str, revision: int, user=Depends(account)):
+    return review.read(course_key(course, revision, user, True))
+
+
+@app.post("/api/mock/{course}/{revision}/start")
+def begin(course: str, revision: int, user=Depends(account)):
+    return review.read(course_key(course, revision, user, True), True)
+
+
+@app.post("/api/mock/{course}/{revision}/submit")
+def submit(course: str, revision: int, body: review.Submission, user=Depends(account)):
+    key = course_key(course, revision, user, True)
+    return review.submit(key, [lessons[e.id] for e in courses[course].entries()], body)
+
+
+@app.post("/api/mock/{course}/{revision}/challenge")
+def dispute(course: str, revision: int, body: dict, user=Depends(account)):
+    return review.challenge(
+        course_key(course, revision, user, True), body.get("message")
+    )
+
+
+@app.put("/api/courses/{course}/enrol/{revision}")
+def enrol(course: str, revision: int, user=Depends(account)):
+    key = course_key(course, revision, user)
+    if commerce.sandbox(course):
+        raise HTTPException(403, "Sandbox checkout required.")
     try:
         with engine.begin() as db:
             db.execute(insert(enrolments).values(**key, created=time.time_ns()))
