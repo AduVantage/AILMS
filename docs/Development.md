@@ -61,6 +61,29 @@ Each subject has one active release. Changing the course revision requires fresh
 
 The API omits private grading fields from its response. This public repository contains original demonstration answers. Never commit protected question banks, proprietary sources, user data or keys. Progress belongs to an account, lesson and revision. The current app displays only the active revision and retains earlier records. Use **Save progress** before leaving a lesson.
 
+## Private Course Factory
+
+Run from the repository root with the API Python dependencies installed. Keep the workstation on loopback. The learner Compose stack does not include the editor.
+
+```bash
+python -m apps.factory.init
+python -m apps.factory.server
+```
+
+Initialize once. The default private directory is `.factory`. Set FACTORY_HOME before both commands to place it elsewhere. Back up the SQLite database and key files securely together. Restrict directory permissions to the workstation operator. The pilot assumes a trusted workstation and uses separate bearer keys for roles. It does not establish individual identities. Never share the release key with browser users or commit private files.
+
+1. At [Course Factory](http://127.0.0.1:8100), use the contents of the author key file. Select a course or use **Create from template** after opening one. Replace the copied material before submission. Edit the ordered curriculum using the advanced JSON panel. Keep lesson IDs unique across courses. Only the first lesson is a preview. The server computes revisions and rejects removal of released lessons.
+2. Add permitted text or Markdown extracts of up to 4,000 characters. Shared sources affect every lesson listed on the source. Record rights evidence in the reference field. Link-only entries cannot supply extracts. Saving validates the mapping. Advanced JSON must include matching private source declarations. The database snapshots each save. A returned draft needs a new save before resubmission.
+3. Optionally set FACTORY_LOCAL_MODEL before starting the server for a trusted local OpenAI-compatible model at 127.0.0.1 port 8080 with JSON output. Use **Suggest revision** on a saved lesson. Only its mapped extracts, goal, formula and activity context are sent. The proposal updates title, goal, explanation and lab instructions after confirmation. Review the exercise, answer and source alignment manually. Successful proposals are cached by draft digest, lesson index, prompt revision and model. No hosted provider is enabled.
+4. Submit with a note. Sign out. A reviewer uses the reviewer key to inspect all lessons and source rights, check the answers, then approve or return the draft. A publisher uses the publisher key to return or publish the approved version. Download the signed JSON from revision history. It contains server-side grading data. Store it privately. Publication here creates an export and leaves running learner services untouched.
+5. Stage only verified publisher exports in a dedicated directory. Include the full chain from the bundled baseline for each updated course. Set ACADEMY_RELEASE_DIR to its absolute path and ACADEMY_RELEASE_KEY to the contents of the release key file in the API environment. Restart the API. For Compose use the override below with the host path in ACADEMY_RELEASE_DIR. Preserve all previous files. A duplicate, altered or missing intermediate revision prevents startup. Check the catalogue after restart. To roll back, restore the previous directory snapshot and recreate the API.
+
+```bash
+docker compose -f compose.yaml -f compose.releases.yaml up -d --build --wait
+```
+
+The pilot uses a shared HMAC secret. Anyone with that secret can sign releases. Maintain custody of the deployment directory since removing the latest file can roll back a course. Changes to bundled course files require reconciling the workstation baseline before further publication. Only the latest course version is playable. Existing learners need fresh enrolment after a release. Earlier submissions stay in the database. Production still needs named identities, independent signing infrastructure, withdrawal controls and historical playback.
+
 ## Tutor pilot
 
 Tutor access defaults to off. Set `TUTOR_PROVIDER=demo` in the Compose environment and run `docker compose up --build -d --wait`. Sign in, open a lesson and use the tutor below the notebook. Move the controls in Experiment to see how the scripted prompt changes. Demo mode uses no model. The browser test exercises this path when the same variable is exported to the test process.

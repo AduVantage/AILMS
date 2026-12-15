@@ -1,0 +1,12 @@
+services:
+  api:
+    environment:
+      ACADEMY_RELEASE_DIR: /srv/releases
+      ACADEMY_RELEASE_KEY: "${ACADEMY_RELEASE_KEY:?Set the private release key}"
+    volumes:
+      - type: bind
+        source: "${ACADEMY_RELEASE_DIR:?Set the release directory}"
+        target: /srv/releases
+        read_only: true
+        bind:
+          create_host_path: false

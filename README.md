@@ -12,6 +12,8 @@ The platform will bring coursework, practical labs and assessments into one work
 
 ## Development preview
 
+The [Course Factory](docs/Development.md#private-course-factory) is a separate workstation application for preparing lessons, collecting permitted source material and handing reviewed releases to the platform.
+
 The [developer guide](docs/Development.md) covers local setup and the optional tutor pilot. The pilot uses test credits and runs without external AI by default. Live provider verification and commercial billing remain release requirements.
 
 AILMS is the product and engineering repository for AduVantage. Three pilot courses cover data analytics, physics and mathematics. Each includes an interactive preview and a second lesson available through free pilot enrolment. Learners can resume saved exercises and track independent and assisted practice. Editors can validate lesson coverage against curated sources before publication.

@@ -12,3 +12,5 @@ playwright-report/
 .venv/
 *.log
 next-env.d.ts
+.factory/
+*.academy.json

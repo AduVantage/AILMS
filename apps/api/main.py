@@ -11,16 +11,14 @@ from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy import delete, select, update, insert
 from sqlalchemy.exc import IntegrityError
 
-from .content import catalogue
-from .courses import curriculum
+from .releases import live
 from .schema_v3 import enrolments
 from .db import engine
 from . import tutor
 from .schema_v1 import users, attempts, sessions, states
 
 app = FastAPI(title="AduVantage Academy", version="0.1.0")
-lessons = catalogue()
-courses, restricted = curriculum(lessons)
+lessons, courses, restricted = live()
 cookie = "adu_session"
 ttl = 86400 * 7
 
