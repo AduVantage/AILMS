@@ -52,6 +52,21 @@ Use an existing JSON document under content as a template. Keep drafts outside t
 
 The API omits private grading fields from its response. This public repository contains original demonstration answers. Never commit protected question banks, proprietary sources, user data or keys. Progress belongs to an account, lesson and revision. The current app displays only the active revision and retains earlier records. Use **Save progress** before leaving a lesson.
 
+## Tutor pilot
+
+Tutor access defaults to off. Set `TUTOR_PROVIDER=demo` in the Compose environment and run `docker compose up --build -d --wait`. Sign in, open a lesson and use the tutor below the notebook. Move the controls in Experiment to see how the scripted prompt changes. Demo mode uses no model. The browser test exercises this path when the same variable is exported to the test process.
+
+Use disposable pilot accounts and synthetic data only. For either external adapter, first register the designated testers and set `TUTOR_LEARNER_IDS` to their comma-separated numeric IDs from the learners table. Recheck these IDs after database changes. Keep secrets outside Git and frontend builds.
+
+| TUTOR_PROVIDER | Server configuration and limits |
+|---|---|
+| openmaic | Set OPENMAIC_URL to the private origin and OPENMAIC_AGENT_ID to a registered teacher on the [pinned build](Architecture.md). Use an isolated development owner with a local tool-capable model and no outbound network. The Python probe sends one quiz scene and optional last result to /api/chat/pi. It accepts completed text only and ignores tool actions. Owner binding, nested provider costs and live compatibility still require verification. |
+| deepseek | Set DEEPSEEK_API_KEY and DEEPSEEK_MODEL to a funded test credential and compatible chat model. Only enable after approving provider costs. The API sends a single request with a 320 token output limit and records reported total tokens. There is no automatic failover. |
+
+The payload contains the public lesson, step, control values, latest graded practice attempt for that learner and revision, and question. Notes and private grading data are excluded. Replies are stored as plain text and can echo the question. A new request UUID reserves one of five test credits per learner and provider. The database enforces unique dispatch slots. Completed requests can be replayed with the same UUID and body. Failures release the credit but count towards eight total dispatches. A process crash can leave a hold. Reconcile it against provider records before manual release. These limits apply over the lifetime of the test database. They do not cap upstream currency spend.
+
+Run migrations through 002 before enabling the routes. To disable, restore off and recreate the API container. Keep the receipt table for reconciliation. The automated adapter tests use synthetic HTTP payloads. Require a separate real service trace before any production use.
+
 ## Scope and engineering rules
 
 - Push tested changes directly to main during the initial build. Do not force-push. Keep a rollback commit available.

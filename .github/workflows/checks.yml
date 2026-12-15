@@ -18,6 +18,7 @@ jobs:
       - name: Test the composed application
         run: |
           export ACADEMY_DB_PASSWORD="$(openssl rand -hex 24)"
+          export TUTOR_PROVIDER=demo
           trap 'docker compose logs --tail=60 web api' ERR
           docker compose up -d --build --wait --wait-timeout 180
           curl --fail --silent --show-error http://127.0.0.1:3000/api/health

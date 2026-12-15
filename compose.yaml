@@ -19,6 +19,12 @@ services:
       dockerfile: apps/api/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://academy:${ACADEMY_DB_PASSWORD}@db/academy
+      TUTOR_PROVIDER: "${TUTOR_PROVIDER:-off}"
+      TUTOR_LEARNER_IDS: "${TUTOR_LEARNER_IDS:-}"
+      OPENMAIC_URL: "${OPENMAIC_URL:-}"
+      OPENMAIC_AGENT_ID: "${OPENMAIC_AGENT_ID:-}"
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+      DEEPSEEK_MODEL: "${DEEPSEEK_MODEL:-}"
     depends_on:
       db:
         condition: service_healthy

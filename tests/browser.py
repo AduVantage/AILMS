@@ -39,6 +39,11 @@ with sync_playwright() as w:
     p.locator("input[type=number]").fill("20")
     click("Submit answer")
     p.get_by_text("Try again.", exact=False).wait_for()
+    if os.getenv("TUTOR_PROVIDER") == "demo":
+        p.get_by_label("Your question").fill("What should I check?")
+        click("Ask for 1 test credit")
+        p.get_by_text("Which part of the formula", exact=False).wait_for()
+        p.get_by_text("4 test credits left", exact=False).wait_for()
     click("Show a prepared hint")
     p.locator("input[type=number]").fill("4")
     click("Submit answer")

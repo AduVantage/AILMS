@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 
 from .content import catalogue
 from .db import engine
+from . import tutor
 from .schema_v1 import users, attempts, sessions, states
 
 app = FastAPI(title="AduVantage Academy", version="0.1.0")
@@ -231,3 +232,13 @@ def grade(lesson: str, body: Answer, user=Depends(account)):
             ):
                 raise HTTPException(409, "Attempt ID already used.")
     return result
+
+
+@app.get("/api/tutor")
+def tutor_status(user=Depends(account)):
+    return tutor.status(user.id)
+
+
+@app.post("/api/tutor/{lesson}")
+def tutor_question(lesson: str, body: tutor.Question, user=Depends(account)):
+    return tutor.ask(user.id, lesson_by_id(lesson, body.revision), body)

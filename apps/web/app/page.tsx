@@ -11,7 +11,7 @@ async function request(path:string, data?:object, method=data?'POST':'GET'){
   const response=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json','X-Academy':'1'},body:data?JSON.stringify(data):undefined,cache:'no-store'})
   if(response.status===401 && path==='me')return null
   const value=await response.json()
-  if(!response.ok)throw Error(typeof value.detail==='string'?value.detail:'Check the fields and try again.')
+  if(!response.ok)throw Object.assign(Error(typeof value.detail==='string'?value.detail:'Check the fields and try again.'),{status:response.status})
   return value
 }
 
@@ -95,7 +95,51 @@ export default function Academy(){
   </>
 }
 
+type Wallet={provider:'off'|'demo'|'deepseek'|'openmaic',remaining:number,available:boolean}
+
+function Tutor({lesson,context,busy,wait,assist,count}:{lesson:string,context:Pick<Progress,'x'|'y'|'step'|'revision'>,busy:boolean,wait:(b:boolean)=>void,assist:()=>void,count:number}){
+  const [wallet,setWallet]=useState<Wallet|null>(null)
+  const [question,write]=useState(''),[reply,show]=useState(''),[error,fail]=useState('')
+  const [pending,setPending]=useState(false)
+  const [retry,setRetry]=useState('')
+  useEffect(()=>{setRetry('');show('');fail('')},[context.x,context.y,context.step,count])
+  useEffect(()=>{
+    let active=true
+    request('tutor').then(w=>{if(active)setWallet(w)}).catch(()=>{if(active)fail('Tutor unavailable. Prepared hints remain available in Check.')})
+    return ()=>{active=false}
+  },[])
+  if(!wallet)return error?<p role="status">{error}</p>:null
+  if(wallet.provider==='off')return <p>Live tutoring is off. Find a prepared hint in Check.</p>
+  const demo=wallet.provider==='demo'
+  return <form className="tutor" onSubmit={async e=>{
+    e.preventDefault()
+    if(!question.trim()||busy)return
+    const request_id=retry||crypto.randomUUID()
+    wait(true);setPending(true);fail('');show('');setRetry(request_id)
+    try{
+      const result=await request('tutor/'+lesson,{...context,provider:wallet.provider,question,request_id})
+      setWallet(result);show(result.reply);assist();setRetry('');write('')
+    }catch(e){
+      fail((e as Error).message)
+      if((e as {status?:number}).status===503)setRetry('')
+      try{setWallet(await request('tutor'))}catch{/* keep the same request ID for a safe retry */}
+    }finally{wait(false);setPending(false)}
+  }}>
+    <span className="tag">Lesson tutor</span>
+    <h3>{demo?'Simulation':wallet.provider==='deepseek'?'DeepSeek':'OpenMAIC'}</h3>
+    <p>{demo?'Prepared guidance only. No AI call.':'Shares your question, lesson, controls and latest attempt with the service. Use synthetic data only. AI can make mistakes.'}</p>
+    <small>{wallet.remaining} test credits left · No payment</small>
+    {wallet.available&&wallet.remaining>0?<>
+      <label>Your question<input required maxLength={600} value={question} disabled={busy} onChange={e=>{write(e.target.value);setRetry('')}} placeholder="What should I try next?"/></label>
+      <button className="primary" disabled={!question.trim()||busy}>{pending?'Working…':retry?'Retry same request':'Ask for 1 test credit'}</button>
+    </>:<p>Pilot limit reached. You can still use the hint in Check.</p>}
+    {error&&<p role="alert">{error}</p>}
+    {reply&&<p className="guidance" role="status">{reply}</p>}
+  </form>
+}
+
 function Workspace({l,user,refresh,authorize,back}:{l:Lesson,user:User|null,refresh:(u:User)=>void,authorize:()=>void,back:()=>void}){
+  const [coached,coach]=useState(false)
   const [a,b]=l.activity.controls
   const start=user?.saved[l.id]||{x:a.initial,y:b.initial,step:0,note:'',version:0,revision:l.revision}
   const [state,update]=useState<Progress>(start),[message,report]=useState(''),[busy,wait]=useState(false)
@@ -133,7 +177,7 @@ function Workspace({l,user,refresh,authorize,back}:{l:Lesson,user:User|null,refr
       if(!user){authorize();return}
       wait(true)
       try{
-        const r=await request('attempts/'+l.id,{revision:l.revision,request_id:crypto.randomUUID(),answer:Number(value),assisted:hint})
+        const r=await request('attempts/'+l.id,{revision:l.revision,request_id:crypto.randomUUID(),answer:Number(value),assisted:hint||coached})
         mark(r);refresh({...user,results:[{lesson:l.id,...r},...user.results]});report('Attempt recorded')
       }catch(e){report((e as Error).message)}finally{wait(false)}
     }}>
@@ -149,6 +193,7 @@ function Workspace({l,user,refresh,authorize,back}:{l:Lesson,user:User|null,refr
     <button className="account" disabled={busy} onClick={save}>{user?'Save progress':'Sign in to save'}</button>
     <p role="status">{message||'Save your notes, current step and experiment values before leaving.'}</p>
     {user&&<small>Practice attempts · {count}</small>}
+    {user&&<Tutor key={user.name} count={count} lesson={l.id} context={{x,y,step,revision:l.revision}} busy={busy} wait={wait} assist={()=>coach(true)}/>}
     </aside></div>
   </section>
 }

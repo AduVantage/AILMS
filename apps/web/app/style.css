@@ -58,5 +58,9 @@ b{float:right}
 .dialog button:not(.close){width:100%}
 .dialog h2{margin-bottom:25px}.close{float:right;font-size:24px;padding:0}
 [role=alert]{color:#a13217}
+.tutor{margin-top:24px;padding-top:24px;border-top:1px solid #cad5cd;min-width:0}
+.tutor label{display:block;margin-top:16px}
+.tutor input{display:block;width:100%;min-width:0;margin:8px 0 12px;padding:12px;border-radius:8px;border:1px solid #9caea8;font:inherit}
+.guidance{white-space:pre-wrap;overflow-wrap:anywhere;background:#e6f6ef;padding:14px;border-radius:10px}
 @media(max-width:950px){.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
 @media(max-width:640px){.grid,.experiment{grid-template-columns:1fr}.intro{padding:34px 0 14px;display:block}.stat{display:flex;gap:10px;align-items:center}.stat strong{font-size:20px}nav{height:auto;gap:12px;flex-wrap:wrap;padding:10px 5%}.brand{width:100%;padding:0}.account{margin-left:auto;padding:8px 14px}.steps{gap:14px}.steps button{font-size:13px}.card{padding:22px}}

@@ -10,7 +10,9 @@ The platform will bring coursework, practical labs and assessments into one work
 - **Course production.** Editors will select sources, review AI-assisted drafts and validate exercises before publishing a versioned course.
 - **AI tutoring.** Learners will be able to request explanations, visual guidance and feedback on submitted work. Standard lessons will remain available independently of live AI services.
 
-## Repository
+## Development preview
+
+The [developer guide](docs/Development.md) covers local setup and the optional tutor pilot. The pilot uses test credits and runs without external AI by default. Live provider verification and commercial billing remain release requirements.
 
 AILMS is the product and engineering repository for AduVantage. The first development build includes a responsive lesson catalogue, test accounts, interactive exercises, saved notes and progress, and server-graded practice. The initial examples cover business metrics, physics and mathematics.
 
