@@ -1,37 +1,25 @@
-# AduVantage AILMS
+# AduVantage
 
-An AI-assisted learning platform for professional technology courses and Cambridge O Level and AS & A Level subjects. Learners can study reviewed material, practise in an interactive lesson and request paid help grounded in their current activity.
+AduVantage is developing a learning platform for technology professionals and students preparing for Cambridge O Level and AS & A Level examinations.
 
-**Project status — product specification and integration planning.** The repository currently contains documentation. The application, payment system and live teaching integration are planned work.
+The platform will bring coursework, practical labs and assessments into one workspace. Learners will be able to request AI guidance on the task in front of them and see which skills they have demonstrated independently.
 
-## Start here
+## Product design
 
-| If you want to… | Read |
+- **Learning platform.** Learners will be able to resume courses across devices, practise in interactive environments and track progress against learning objectives.
+- **Course production.** Editors will select sources, review AI-assisted drafts and validate exercises before publishing a versioned course.
+- **AI tutoring.** Learners will be able to request explanations, visual guidance and feedback on submitted work. Standard lessons will remain available independently of live AI services.
+
+## Repository
+
+AILMS is the product and engineering repository for AduVantage. The project is in the architecture review stage.
+
+| Documentation | Scope |
 |---|---|
-| Understand the long-term vision | [Master PRD v0.3](docs/Master.md) |
-| See the proposed first release | [MVP PRD v1.0](docs/MVP.md) |
-| Review service boundaries and contracts | [Implementation architecture](docs/Architecture.md) |
-| Pick up the first engineering assignment | [Delivery plan](docs/Delivery.md) and [backlog](docs/Delivery_backlog.csv) |
-| Review what OpenMAIC can already do | [Feasibility findings](docs/openmaic/README.md) |
-| Browse the full collection | [Documentation index](docs/README.md) |
+| [Product requirements](docs/Master.md) | Product vision and capabilities |
+| [MVP requirements](docs/MVP.md) | Initial release and acceptance criteria |
+| [Architecture](docs/Architecture.md) | Proposed system boundaries, interfaces and data ownership |
+| [Delivery plan](docs/Delivery.md) | Implementation sequence, dependencies and release criteria |
+| [OpenMAIC evaluation](docs/openmaic/README.md) | Findings and outstanding integration questions |
 
-## How the platform fits together
-
-```mermaid
-flowchart TD
-    A["Human-curated sources"] --> B["Private Course Factory"]
-    B --> C["Review and versioned publication"]
-    C --> D["Academy LMS"]
-    D --> E["Lessons, practice and assessment"]
-    D --> F["Optional paid tutor"]
-    F --> G["OpenMAIC teaching adapter"]
-    G --> H["Metered model gateway"]
-```
-
-The **Course Factory** works from a curator’s approved sources. The **LMS** owns enrolments, progress, assessment evidence and billing. **OpenMAIC** is being evaluated separately for authoring and for live tutoring. Ordinary study must remain available when AI services are offline.
-
-## First engineering milestone
-
-Use one manually authored Newton’s second law lesson to prove the package format, browser playback, two independent learner records and a budgeted tutor interaction. Verify the simulation through its actual controls. Record runtime evidence before expanding the catalogue.
-
-See the [acceptance register](docs/Acceptance.csv) for the evidence required at each step.
+[Documentation index](docs/README.md) · [Engineering backlog](docs/Delivery_backlog.csv) · [Acceptance register](docs/Acceptance.csv)
