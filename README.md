@@ -16,7 +16,9 @@ The [Course Factory](docs/Development.md#private-course-factory) is a separate w
 
 The [developer guide](docs/Development.md) covers local setup and the optional tutor pilot. The pilot uses test credits and runs without external AI by default. Live provider verification and commercial billing remain release requirements.
 
-AILMS is the product and engineering repository for AduVantage. Three pilot courses cover data analytics, physics and mathematics. Each includes an interactive preview and a second lesson available through free pilot enrolment. Learners can resume saved exercises and track independent and assisted practice. Editors can validate lesson coverage against curated sources before publication.
+AILMS is the product and engineering repository for AduVantage. Four pilot courses cover data analytics, physics, mathematics and programming with Python and SQL. Each includes an interactive preview and a second lesson available through pilot enrolment. Learners can resume saved exercises, review timed practice and track assisted work.
+
+Start with the [engineering handoff](docs/HANDOFF.md) for setup, acceptance checks, operating procedures and remaining release requirements.
 
 | Documentation | Scope |
 |---|---|

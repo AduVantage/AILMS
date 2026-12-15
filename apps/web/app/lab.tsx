@@ -22,7 +22,11 @@ const runner=`
       Sk.configure({__future__:Sk.python3,execLimit:1200,output:s=>{
         if(text.length+s.length>2000)throw Error('Output limit exceeded')
         text+=s
-      },read:()=>{throw Error('Imports are disabled')}})
+      },read:path=>{
+        const files=Sk.builtinFiles.files
+        if(!Object.prototype.hasOwnProperty.call(files,path))throw Error('Module unavailable')
+        return files[path]
+      }})
       await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('main',false,'amounts = ['+x+', '+y+']\\n'+code,true))
     }else{
       const SQL=await initSqlJs()
@@ -80,7 +84,7 @@ export default function Lab({kind,x,y,code,change,result}:Props){
   }
   return <div className="lab">
     <h3>{kind==='python'?'Python · amounts = ['+x+', '+y+']':'SQL · sales(amount) rows '+x+', '+y}</h3>
-    <small>Fresh browser worker per run · 5 seconds · {kind==='python'?'Skulpt subset, no imports':'SQLite, one SELECT'}. Practice only. Save progress stores your code.</small>
+    <small>Fresh browser worker per run · 5 seconds · {kind==='python'?'Skulpt subset, bundled modules only':'SQLite, one SELECT'}. Practice only. Save progress stores your code.</small>
     <label>Lab code<textarea spellCheck={false} maxLength={4000} value={code} onChange={e=>change(e.target.value)}/></label>
     <button className="primary" disabled={running||!code.trim()} onClick={run}>Run code</button>{' '}
     <button onClick={()=>{stop.current();set(false);show('');change(starter(kind))}}>Reset code</button>

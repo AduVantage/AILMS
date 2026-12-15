@@ -301,6 +301,7 @@ class Checkpoint(BaseModel):
     y: int
     note: str = Field(max_length=3000)
     code: str = Field(default="", max_length=4000)
+    bookmark: bool = False
 
 
 @app.put("/api/checkpoints/{lesson}")

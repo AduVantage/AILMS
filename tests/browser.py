@@ -27,6 +27,7 @@ with sync_playwright() as w:
         p.locator("input[type=range]").last.fill(str(y))
         assert p.locator("output").inner_text() == f"{answer} m/s²"
     p.locator("textarea").fill("Saved note")
+    p.get_by_label("Bookmark this lesson").check()
     click("Save progress")
     p.get_by_text("Progress saved").wait_for()
     p.reload()
@@ -35,6 +36,7 @@ with sync_playwright() as w:
     p.locator("article button").first.click()
     click("Resume lesson →")
     assert p.locator("textarea").input_value() == "Saved note"
+    assert p.get_by_label("Bookmark this lesson").is_checked()
     click("Check understanding →")
     p.locator("input[type=number]").fill("20")
     click("Submit answer")

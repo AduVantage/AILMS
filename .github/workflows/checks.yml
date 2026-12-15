@@ -24,3 +24,4 @@ jobs:
           docker compose up -d --build --wait --wait-timeout 180
           curl --fail --silent --show-error http://127.0.0.1:3000/api/health
           python tests/browser.py
+          python tests/recovery.py

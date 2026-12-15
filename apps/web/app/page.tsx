@@ -5,7 +5,7 @@ import {Mock,Receipts} from './review'
 
 type Control={label:string,min:number,max:number,initial:number}
 type Lesson={id:string,course:string,revision:number,title:string,topic:string,goal:string,body:string,formula:string,instruction:string,activity:{kind:string,controls:Control[]},check:{question:string,unit:string,hint:string}}
-type Progress={version:number,revision:number,step:number,x:number,y:number,note:string,code?:string}
+type Progress={version:number,revision:number,step:number,x:number,y:number,note:string,code?:string,bookmark?:boolean}
 type Attempt={lesson:string,correct:boolean,answer:number,assisted:boolean}
 type User={name:string,saved:Record<string,Progress>,results:Attempt[],enrolled:string[]}
 
@@ -104,7 +104,7 @@ export default function Academy(){
         const order=await request('courses/'+c.id+'/checkout/'+c.revision,{},'PUT')
         alert('Test order '+order.id+' · '+order.status+'. No money collected. Refresh after operator settlement.')
       }
-      login(await request(c.sandbox?'me':'courses/'+c.id+'/enrol/'+c.revision,c.sandbox?undefined:{},c.sandbox?'GET':'PUT'))
+      login(c.sandbox?await request('me'):await request('courses/'+c.id+'/enrol/'+c.revision,{},'PUT'))
     }
     catch(err){fail((err as Error).message)}finally{lock(false)}
   }
@@ -132,6 +132,7 @@ export default function Academy(){
             return <div key={e.id} className="lessonRow">
               <span className="tag">{j+1} / {independent(e)?'Passed independently':passed(e)?'Passed with help':e.preview?'Free preview':locked?'Enrolment required':'Included'}</span>
               <h2>{e.title}</h2><p>{e.goal}</p>
+              {user?.saved[e.id]?.bookmark&&<small>★ Bookmarked </small>}
               {!locked&&<button disabled={busy} onClick={()=>launch(e)}>{passed(e)?'Review lesson':seen(e)?'Resume lesson':e.preview?'Start preview':'Start lesson'} →</button>}
             </div>
           })}
@@ -152,7 +153,10 @@ export default function Academy(){
         {mine&&<div className="stat"><strong>{active.flatMap(sequence).filter(independent).length}</strong> independent passes</div>}
       </div>
       <div className="search"><input type="search" aria-label="Search courses" placeholder="Search by subject, level or lesson" value={query} onChange={e=>search(e.target.value)}/></div>
-      {mine&&user&&<Receipts api={request}/>}
+      {mine&&user&&<>
+        {active.flatMap(c=>sequence(c).filter(e=>user.saved[e.id]?.bookmark).map(e=><button key={e.id} className="account" disabled={busy} onClick={()=>{choose(c);launch(e)}}>★ {e.title}</button>))}
+        <Receipts api={request}/>
+      </>}
       <div className="grid">{visible.map(c=>{
         const all=sequence(c), first=all[0], done=all.filter(passed).length
         const next=all.find(e=>!passed(e))
@@ -244,6 +248,7 @@ function Workspace({l,user,refresh,authorize,back}:{l:Lesson,user:User|null,refr
     {step===0&&<><p className="lead">{l.goal}</p><p>{l.body}</p><div className="formula">{l.formula}</div></>}
     {step===1&&<>
       <p>{l.instruction}</p>
+      {!coding&&<p aria-live="polite">{a.label} is {x} and {b.label} is {y}. The result is {output}.</p>}
       <div className="experiment">{coding?<div className="formula">Change either order and rerun your code.</div>:<Drawing kind={kind} x={x} y={y}/>}<div>
       {!coding&&<>
       <span className="tag">{kind==='motion'?'Acceleration':kind==='gradient'?'Gradient':'Gross margin'}</span>
@@ -272,6 +277,7 @@ function Workspace({l,user,refresh,authorize,back}:{l:Lesson,user:User|null,refr
     </div>
     <aside><span className="tag">Lesson notebook</span><h3>My notes</h3>
     <textarea aria-label="My notes" placeholder="Capture a question or observation…" value={state.note} maxLength={3000} disabled={busy} onChange={e=>change({note:e.target.value})}/>
+    <label className="bookmark"><input type="checkbox" disabled={busy} checked={!!state.bookmark} onChange={e=>change({bookmark:e.target.checked})}/> Bookmark this lesson</label>
     <button className="account" disabled={busy} onClick={save}>{user?'Save progress':'Sign in to save'}</button>
     <p role="status">{message||'Save your notes, current step and experiment values before leaving.'}</p>
     {user&&<small>Practice attempts · {count}</small>}
