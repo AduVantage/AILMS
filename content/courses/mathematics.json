@@ -1,0 +1,25 @@
+{
+  "id": "mathematics",
+  "title": "AS & A Level Mathematics",
+  "revision": 1,
+  "track": "AS & A Level",
+  "prerequisite": "Linear equations",
+  "description": "Find the slope of a curve and construct its tangent line.",
+  "modules": [
+    {
+      "title": "Differentiation",
+      "lessons": [
+        {
+          "id": "gradient",
+          "revision": 1,
+          "preview": true
+        },
+        {
+          "id": "tangent",
+          "revision": 1,
+          "preview": false
+        }
+      ]
+    }
+  ]
+}

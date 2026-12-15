@@ -1,0 +1,14 @@
+{
+  "course": "analytics",
+  "sources": [
+    {
+      "title": "AduVantage original worked example",
+      "rights": "original",
+      "extract": "Gross margin uses selling price as its denominator. For cost C, price P and fractional margin m, m = 1 − C/P. For m below 1, P = C/(1 − m).",
+      "lessons": [
+        "margins",
+        "pricing"
+      ]
+    }
+  ]
+}

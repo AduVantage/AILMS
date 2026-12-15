@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "tangent",
+  "revision": 1,
+  "course": "AS & A Level Mathematics",
+  "topic": "Differentiation",
+  "title": "Equation of a tangent",
+  "goal": "Use a point and a gradient to find the intercept of a tangent.",
+  "body": "At x = 2 on y = x², the point is (2, 4) and the slope is 4. Substitute into y = mx + c to find 4 = 8 + c. The tangent is y = 4x − 4. Its intercept lies below the vertex.",
+  "formula": "At x = a, the tangent is y = 2ax − a²",
+  "instruction": "Try x = 3 and x = −3. Compare the two slopes. Calculate the y-intercept of each tangent and check whether the sign of x matters.",
+  "activity": {
+    "kind": "gradient",
+    "controls": [
+      {
+        "label": "Position (x)",
+        "min": -4,
+        "max": 4,
+        "initial": 3
+      },
+      {
+        "label": "Graph range",
+        "min": 5,
+        "max": 9,
+        "initial": 6
+      }
+    ]
+  },
+  "check": {
+    "question": "At x = −2 on y = x², what is the y-intercept of the tangent?",
+    "unit": "intercept",
+    "hint": "Substitute the point and slope into c = y − mx."
+  },
+  "private": {
+    "answer": -4,
+    "sources": [
+      {
+        "title": "AduVantage original worked example",
+        "rights": "original"
+      }
+    ]
+  }
+}

@@ -37,6 +37,74 @@ def register():
 
 
 class Academy(unittest.TestCase):
+    def test_enrolment_and_access(self):
+        a, creds = register()
+        b, _ = register()
+        guest = TestClient(app)
+        url = "/api/lessons/traction?revision=1"
+        self.assertEqual(guest.get(url).status_code, 401)
+        self.assertEqual(guest.get("/api/lessons/motion?revision=1").status_code, 200)
+        for path in ["courses", "catalogue"]:
+            self.assertNotIn(lessons["traction"].body, guest.get("/api/" + path).text)
+        for path, payload, method in [
+            ("attempts", dict(answer=27, request_id=str(uuid4())), "POST"),
+            (
+                "tutor",
+                dict(
+                    provider="demo",
+                    request_id=str(uuid4()),
+                    step=1,
+                    x=10,
+                    y=4,
+                    question="Force?",
+                ),
+                "POST",
+            ),
+            ("checkpoints", dict(step=0, x=10, y=4, note="", version=0), "PUT"),
+        ]:
+            self.assertEqual(
+                b.request(
+                    method, "/api/" + path + "/traction", json=dict(payload, revision=1)
+                ).status_code,
+                403,
+            )
+        enrol = "/api/courses/physics/enrol/"
+        self.assertEqual(a.put(enrol + "2").status_code, 409)
+        for _ in range(2):
+            self.assertEqual(a.put(enrol + "1").json()["enrolled"], ["physics"])
+        self.assertEqual(a.get("/api/lessons/pricing?revision=1").status_code, 403)
+        self.assertEqual(b.get(url).status_code, 403)
+        self.assertEqual(b.get("/api/me").json()["enrolled"], [])
+        fresh = TestClient(app, headers={"x-academy": "1"})
+        fresh.post("/api/auth/login", json=creds)
+        self.assertEqual(fresh.get(url).json(), lessons["traction"].public())
+        fresh.post(
+            "/api/attempts/traction",
+            json=dict(answer=27, revision=1, request_id=str(uuid4())),
+        )
+        self.assertTrue(a.get("/api/me").json()["results"][0]["correct"])
+
+    def test_resource_coverage(self):
+        from apps.api.main import courses
+        from apps.studio.planning import Pack, briefs
+
+        source = dict(
+            title="Reference only",
+            rights="link-only",
+            reference="https://example.org",
+            lessons=["motion"],
+        )
+        pack = Pack.model_validate_json(Path("resources/physics.json").read_bytes())
+        pack = Pack.model_validate(
+            dict(course="physics", sources=[*pack.sources, source])
+        )
+        plan = briefs(courses["physics"], pack, lessons)
+        self.assertEqual([x["lesson"] for x in plan], ["motion", "traction"])
+        self.assertNotIn("Reference only", str(plan))
+        pack.sources.pop(0)
+        with self.assertRaises(ValueError):
+            briefs(courses["physics"], pack, lessons)
+
     @patch.dict(os.environ, TUTOR_PROVIDER="demo")
     def test_tutor_quota(self):
         a, _ = register()

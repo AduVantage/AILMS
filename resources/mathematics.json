@@ -1,0 +1,14 @@
+{
+  "course": "mathematics",
+  "sources": [
+    {
+      "title": "AduVantage original worked example",
+      "rights": "original",
+      "extract": "The difference quotient for x² is 2x + h for nonzero h. Its limit gives slope 2x. A line through (a, a²) with slope 2a satisfies y − a² = 2a(x − a).",
+      "lessons": [
+        "gradient",
+        "tangent"
+      ]
+    }
+  ]
+}

@@ -19,9 +19,8 @@ with sync_playwright() as w:
     p.locator("[name=name]").fill("pilot" + uuid4().hex[:12])
     p.locator("[name=password]").fill(uuid4().hex)
     p.get_by_role("button", name="Create account", exact=True).click()
-    p.locator("article").filter(has_text="Force and acceleration").locator(
-        "button"
-    ).click()
+    p.locator("article").filter(has_text="O Level Physics").locator("button").click()
+    click("Start preview →")
     click("Try the experiment →")
     for x, y, answer in [(10, 2, 5), (20, 5, 4), (50, 10, 5), (0, 8, 0)]:
         p.locator("input[type=range]").first.fill(str(x))
@@ -34,6 +33,7 @@ with sync_playwright() as w:
     p.get_by_text("Sign out", exact=True).wait_for()
     click("My learning")
     p.locator("article button").first.click()
+    click("Resume lesson →")
     assert p.locator("textarea").input_value() == "Saved note"
     click("Check understanding →")
     p.locator("input[type=number]").fill("20")
@@ -50,7 +50,19 @@ with sync_playwright() as w:
     p.get_by_text("Correct.", exact=False).wait_for()
     p.set_viewport_size({"width": 390, "height": 840})
     assert p.evaluate("document.body.scrollWidth") == 390
-    click("← Lessons")
+    click("← Course outline")
+    click("Enrol free")
+    p.get_by_text("Enrolled", exact=True).wait_for()
+    assert p.evaluate("document.body.scrollWidth") == 390
+    click("Start lesson →")
+    p.get_by_role("heading", name="Designing for acceleration").wait_for()
+    click("Try the experiment →")
+    click("Check understanding →")
+    p.locator("input[type=number]").fill("27")
+    click("Submit answer")
+    p.get_by_text("Correct.", exact=False).wait_for()
+    click("My learning")
+    p.get_by_text("2 of 2 passed · Enrolled").wait_for()
     click("Explore")
     assert p.evaluate("document.body.scrollWidth") == 390
     browser.close()

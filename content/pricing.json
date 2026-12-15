@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "pricing",
+  "revision": 1,
+  "course": "Data Analytics",
+  "topic": "Business metrics",
+  "title": "Pricing for a target margin",
+  "goal": "Work backwards from a desired margin to a selling price.",
+  "body": "A retailer wants to keep 20% of the selling price after paying $60 for stock. Cost must therefore be 80% of the price. Divide $60 by 0.8 to get $75. Adding 20% to the cost would produce only a 16.7% margin.",
+  "formula": "Price = cost ÷ (1 − margin as a decimal)",
+  "instruction": "Keep cost at $60. Compare the margins at $72 and $75. Find the price that yields a 40% margin.",
+  "activity": {
+    "kind": "margins",
+    "controls": [
+      {
+        "label": "Selling price ($)",
+        "min": 10,
+        "max": 200,
+        "initial": 72
+      },
+      {
+        "label": "Cost of goods ($)",
+        "min": 0,
+        "max": 200,
+        "initial": 60
+      }
+    ]
+  },
+  "check": {
+    "question": "A product costs $84. What selling price yields a 30% gross margin?",
+    "unit": "$",
+    "hint": "Cost represents 70% of the selling price."
+  },
+  "private": {
+    "answer": 120,
+    "sources": [
+      {
+        "title": "AduVantage original worked example",
+        "rights": "original"
+      }
+    ]
+  }
+}

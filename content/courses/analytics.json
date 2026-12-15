@@ -1,0 +1,25 @@
+{
+  "id": "analytics",
+  "title": "Data Analytics",
+  "revision": 1,
+  "track": "Professional",
+  "prerequisite": "Percentages",
+  "description": "Measure margin and set a price that protects it.",
+  "modules": [
+    {
+      "title": "Business metrics",
+      "lessons": [
+        {
+          "id": "margins",
+          "revision": 1,
+          "preview": true
+        },
+        {
+          "id": "pricing",
+          "revision": 1,
+          "preview": false
+        }
+      ]
+    }
+  ]
+}

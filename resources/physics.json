@@ -1,0 +1,14 @@
+{
+  "course": "physics",
+  "sources": [
+    {
+      "title": "AduVantage original worked example",
+      "rights": "original",
+      "extract": "In one dimension with constant positive mass, acceleration is resultant force divided by mass. When resistance opposes the drive, resultant force equals drive minus resistance.",
+      "lessons": [
+        "motion",
+        "traction"
+      ]
+    }
+  ]
+}

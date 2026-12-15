@@ -5,7 +5,7 @@ type Control={label:string,min:number,max:number,initial:number}
 type Lesson={id:string,course:string,revision:number,title:string,topic:string,goal:string,body:string,formula:string,instruction:string,activity:{kind:string,controls:Control[]},check:{question:string,unit:string,hint:string}}
 type Progress={version:number,revision:number,step:number,x:number,y:number,note:string}
 type Attempt={lesson:string,correct:boolean,answer:number,assisted:boolean}
-type User={name:string,saved:Record<string,Progress>,results:Attempt[]}
+type User={name:string,saved:Record<string,Progress>,results:Attempt[],enrolled:string[]}
 
 async function request(path:string, data?:object, method=data?'POST':'GET'){
   const response=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json','X-Academy':'1'},body:data?JSON.stringify(data):undefined,cache:'no-store'})
@@ -57,39 +57,101 @@ function Session({done,close}:{done:(user:User)=>void,close:()=>void}){
   </form></div>
 }
 
+type Entry=Pick<Lesson,'id'|'title'|'goal'|'revision'>&{kind:string,preview:boolean}
+type Course={id:string,title:string,description:string,track:string,prerequisite:string,revision:number,modules:{title:string,lessons:Entry[]}[]}
+const sequence=(c:Course)=>c.modules.flatMap(m=>m.lessons)
+
 export default function Academy(){
-  const [list,items]=useState<Lesson[]>([]),[user,login]=useState<User|null>(null)
-  const [lesson,open]=useState<Lesson|null>(null),[auth,show]=useState(false)
-  const [mine,filter]=useState(false),[error,fail]=useState('')
-  useEffect(()=>{Promise.all([request('catalogue'),request('me')]).then(([a,b])=>{
-    items(a.sort((l:Lesson,r:Lesson)=>['margins','motion','gradient'].indexOf(l.id)-['margins','motion','gradient'].indexOf(r.id)));login(b)
+  const [list,items]=useState<Course[]>([]),[user,login]=useState<User|null>(null)
+  const [course,choose]=useState<Course|null>(null),[lesson,open]=useState<Lesson|null>(null)
+  const [auth,show]=useState(false),[mine,filter]=useState(false),[error,fail]=useState('')
+  const [busy,lock]=useState(false),[query,search]=useState('')
+  useEffect(()=>{Promise.all([request('courses'),request('me')]).then(([a,b])=>{
+    items(a);login(b)
   }).catch(()=>fail('The academy is unavailable. Check the API connection and reload.'))},[])
-  const seen=(l:Lesson)=>user?.results.some(r=>r.lesson===l.id)||user?.saved[l.id]
-  const passed=(l:Lesson)=>user?.results.some(r=>r.lesson===l.id&&r.correct)
-  const courses=mine?list.filter(seen):list
+  const joined=(c:Course)=>user?.enrolled.includes(c.id)
+  const seen=(l:Entry)=>user?.results.some(r=>r.lesson===l.id)||user?.saved[l.id]
+  const passed=(l:Entry)=>user?.results.some(r=>r.lesson===l.id&&r.correct)
+  const independent=(l:Entry)=>user?.results.some(r=>r.lesson===l.id&&r.correct&&!r.assisted)
+  const active=list.filter(c=>joined(c)||sequence(c).some(seen))
+  const visible=(mine?active:list).filter(c=>[c.title,c.track,c.description,...sequence(c).map(e=>e.title)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const entries=course?sequence(course):[]
+  const current=entries.findIndex(e=>e.id===lesson?.id)
+  const following=entries[current+1]
   function home(tab:boolean){
+    if(busy)return
     if(tab&&!user){show(true);return}
-    open(null);filter(tab)
+    open(null);choose(null);filter(tab);search('');fail('')
+  }
+  async function launch(e:Entry){
+    lock(true);fail('')
+    try{open(await request('lessons/'+e.id+'?revision='+e.revision));window.scrollTo(0,0)}
+    catch(err){fail((err as Error).message)}finally{lock(false)}
+  }
+  async function enrol(c:Course){
+    if(!user){show(true);return}
+    lock(true);fail('')
+    try{login(await request('courses/'+c.id+'/enrol/'+c.revision,{},'PUT'))}
+    catch(err){fail((err as Error).message)}finally{lock(false)}
   }
   return <>
     <header><nav>
       <button className="brand" onClick={()=>home(false)}><svg viewBox="0 0 40 36" width="36"><path d="M1 34 17 2h8L10 34Z M15 34 27 10l12 24h-9l-3-7-3 7Z" fill="#ef6237"/></svg>AduVantage</button>
       <button className={!mine?'selected':''} onClick={()=>home(false)}>Explore</button>
       <button className={mine?'selected':''} onClick={()=>home(true)}>My learning</button>
-      {user?<button className="account" onClick={async()=>{try{await request('logout',{});login(null);home(false)}catch{fail('Could not sign out. Please retry.')}}}>Sign out</button>:<button className="account" onClick={()=>show(true)}>Sign in ↗</button>}
+      {user?<button disabled={busy} className="account" onClick={async()=>{lock(true);try{await request('logout',{});login(null);home(false)}catch{fail('Could not sign out. Please retry.')}finally{lock(false)}}}>Sign out</button>:<button disabled={busy} className="account" onClick={()=>show(true)}>Sign in ↗</button>}
     </nav></header>
     <main>{error&&<p role="alert">{error}</p>}
-    {lesson?<Workspace key={lesson.id} l={lesson} user={user} refresh={login} back={()=>open(null)} authorize={()=>show(true)}/>:<>
+    {course?lesson?<>
+      <Workspace key={lesson.id+'-'+user?.name} l={lesson} user={user} refresh={u=>login(previous=>previous===user?u:previous)} back={()=>open(null)} authorize={()=>show(true)}/>
+      <div className="advance">{following?(joined(course)?
+        <button disabled={busy} className="primary" onClick={()=>launch(following)}>Next lesson · {following.title} →</button>:
+        <button disabled={busy} className="primary" onClick={()=>enrol(course)}>{user?'Enrol free':'Sign in to enrol'} · {following.title}</button>):
+        <button className="primary" onClick={()=>open(null)}>Review course progress →</button>}</div>
+    </>:<>
+      <button className="back" onClick={()=>choose(null)}>← Courses</button>
+      <div className="split"><section className="paper">
+        <span className="tag">{course.track} · Pilot course</span><h1>{course.title}</h1><p>{course.description}</p>
+        {course.modules.map((m,i)=><div key={i}><h3>Module {i+1} · {m.title}</h3>
+          {m.lessons.map((e,j)=>{
+            const locked=!e.preview&&!joined(course)
+            return <div key={e.id} className="lessonRow">
+              <span className="tag">{j+1} / {independent(e)?'Passed independently':passed(e)?'Passed with help':e.preview?'Free preview':locked?'Enrolment required':'Included'}</span>
+              <h2>{e.title}</h2><p>{e.goal}</p>
+              {!locked&&<button disabled={busy} onClick={()=>launch(e)}>{passed(e)?'Review lesson':seen(e)?'Resume lesson':e.preview?'Start preview':'Start lesson'} →</button>}
+            </div>
+          })}
+        </div>)}
+      </section><aside>
+        <span className="tag">Course access · v{course.revision}</span>
+        <h3>{entries.filter(passed).length} of {entries.length} checks passed</h3>
+        <progress aria-label="Course progress" max={entries.length} value={entries.filter(passed).length}/>
+        <p>Prerequisite · {course.prerequisite}</p>
+        <p>English · Web browser · Interactive practice</p>
+        <p>Free pilot enrolment. Optional tutoring uses test credits.</p>
+        {joined(course)?<strong>Enrolled</strong>:<button disabled={busy} className="primary" onClick={()=>enrol(course)}>{user?'Enrol free':'Sign in to enrol'}</button>}
+      </aside></div>
+    </>:<>
       <div className="intro"><div><span className="tag">{mine?user?.name:'Interactive learning'}</span>
-      <h1>{mine?'My learning':'Explore lessons'}</h1>
-      <p>{mine?'Return to a saved experiment or review a knowledge check.':'Work through a concept, change the variables and check your understanding.'}</p></div>
-      {user&&<div className="stat"><strong>{list.filter(passed).length} / {list.length}</strong> checks passed</div>}</div>
-      <div className="grid">{courses.map(l=><article key={l.id}>
-        <Drawing kind={l.activity.kind} x={l.activity.controls[0].initial} y={l.activity.controls[1].initial}/>
-        <div className="card"><span className="tag">{l.course}</span><h2>{l.title}</h2><p>{l.goal}</p>
-        <button onClick={()=>open(l)}>{passed(l)?'Review lesson':seen(l)?'Resume lesson':'Start lesson'} <span>↗</span></button></div>
-      </article>)}</div>
-      {!courses.length&&!error&&(mine?<button className="primary" onClick={()=>home(false)}>Explore your first lesson →</button>:<p>Loading lessons…</p>)}
+        <h1>{mine?'My learning':'Explore courses'}</h1>
+        <p>{mine?'Continue a course or revisit your practice.':'Preview a lesson, experiment with the controls and check your understanding.'}</p></div>
+        {mine&&<div className="stat"><strong>{active.flatMap(sequence).filter(independent).length}</strong> independent passes</div>}
+      </div>
+      <div className="search"><input type="search" aria-label="Search courses" placeholder="Search by subject, level or lesson" value={query} onChange={e=>search(e.target.value)}/></div>
+      <div className="grid">{visible.map(c=>{
+        const all=sequence(c), first=all[0], done=all.filter(passed).length
+        const next=all.find(e=>!passed(e))
+        return <article key={c.id}>
+          <Drawing kind={first.kind} x={first.kind==='gradient'?2:10} y={first.kind==='gradient'?6:4}/>
+          <div className="card"><span className="tag">{c.track} · {all.length} lessons</span>
+            <h2>{c.title}</h2><p>{c.description}</p>
+            {mine&&<><progress aria-label={c.title} value={done} max={all.length}/><small>{done} of {all.length} passed · {joined(c)?'Enrolled':'Preview'}</small>
+              {next&&<p>Up next · {next.title}</p>}</>}
+            <button onClick={()=>{choose(c);fail('');window.scrollTo(0,0)}}>{mine?(next?'Continue course':'Review course'):'View course'} <span>↗</span></button>
+          </div>
+        </article>
+      })}</div>
+      {!visible.length&&!error&&(query?<p>No matching courses.</p>:mine?<button className="primary" onClick={()=>home(false)}>Explore your first course →</button>:<p>Loading courses…</p>)}
     </>}</main>
     {auth&&<Session close={()=>show(false)} done={u=>{login(u);show(false)}}/>}
   </>
@@ -158,7 +220,7 @@ function Workspace({l,user,refresh,authorize,back}:{l:Lesson,user:User|null,refr
     }catch(e){report((e as Error).message)}finally{wait(false)}
   }
   return <section>
-    <button className="back" onClick={back}>← Lessons</button>
+    <button className="back" onClick={back}>← Course outline</button>
     <div className="split"><div className="paper">
     <span className="tag">{l.course} / {l.topic}</span><h1>{l.title}</h1>
     <div className="steps">{['Learn','Experiment','Check'].map((label,i)=><button key={i} className={step===i?'selected':''} disabled={busy} onClick={()=>change({step:i})}>{i+1}. {label}</button>)}</div>

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "traction",
+  "revision": 1,
+  "course": "O Level Physics",
+  "topic": "Forces and motion",
+  "title": "Designing for acceleration",
+  "goal": "Calculate the driving force needed to overcome resistance.",
+  "body": "A motor pulls a 4 kg trolley. To accelerate at 3 m/s² it needs a net force of 12 N. A constant opposing force of 2 N means the motor must pull with 14 N. Subtract resistance before entering the net force in the experiment.",
+  "formula": "Driving force = mass × acceleration + opposing force",
+  "instruction": "Set mass to 4 kg and net force to 12 N. Double the mass. Adjust the net force until acceleration returns to 3 m/s².",
+  "activity": {
+    "kind": "motion",
+    "controls": [
+      {
+        "label": "Net force (N)",
+        "min": 0,
+        "max": 50,
+        "initial": 12
+      },
+      {
+        "label": "Mass (kg)",
+        "min": 1,
+        "max": 20,
+        "initial": 4
+      }
+    ]
+  },
+  "check": {
+    "question": "A 6 kg trolley must accelerate at 4 m/s² against 3 N of resistance. What driving force is required?",
+    "unit": "N",
+    "hint": "Calculate the net force first. The motor must also overcome resistance."
+  },
+  "private": {
+    "answer": 27,
+    "sources": [
+      {
+        "title": "AduVantage original worked example",
+        "rights": "original"
+      }
+    ]
+  }
+}

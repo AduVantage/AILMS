@@ -12,12 +12,15 @@ from sqlalchemy import delete, select, update, insert
 from sqlalchemy.exc import IntegrityError
 
 from .content import catalogue
+from .courses import curriculum
+from .schema_v3 import enrolments
 from .db import engine
 from . import tutor
 from .schema_v1 import users, attempts, sessions, states
 
 app = FastAPI(title="AduVantage Academy", version="0.1.0")
 lessons = catalogue()
+courses, restricted = curriculum(lessons)
 cookie = "adu_session"
 ttl = 86400 * 7
 
@@ -124,13 +127,54 @@ def health():
 
 @app.get("/api/catalogue")
 def browse():
-    return [x.public() for x in lessons.values()]
+    return [x.public() for x in lessons.values() if not restricted[x.id]]
 
 
-def lesson_by_id(lesson, revision):
+@app.get("/api/courses")
+def outlines():
+    return [course.outline(lessons) for course in courses.values()]
+
+
+def memberships(db, uid):
+    rows = db.execute(select(enrolments).filter_by(learner=uid))
+    return {
+        r.course
+        for r in rows
+        if r.course in courses and courses[r.course].revision == r.revision
+    }
+
+
+@app.put("/api/courses/{course}/enrol/{revision}")
+def enrol(course: str, revision: int, user=Depends(account)):
+    if course not in courses:
+        raise HTTPException(404, "Unknown course.")
+    if courses[course].revision != revision:
+        raise HTTPException(409, "Course changed. Reload to review the outline.")
+    key = dict(learner=user.id, course=course, revision=revision)
+    try:
+        with engine.begin() as db:
+            db.execute(insert(enrolments).values(**key, created=time.time_ns()))
+    except IntegrityError:
+        with engine.connect() as db:
+            if course not in memberships(db, user.id):
+                raise
+    return home(user)
+
+
+@app.get("/api/lessons/{lesson}")
+def read_lesson(lesson: str, revision: int, request: Request):
+    user = account(request) if restricted.get(lesson) else None
+    return lesson_by_id(lesson, revision, user).public()
+
+
+def lesson_by_id(lesson, revision, user):
     item = lessons.get(lesson)
     if not item:
         raise HTTPException(404)
+    if restricted[lesson]:
+        with engine.connect() as db:
+            if restricted[lesson] not in memberships(db, user.id):
+                raise HTTPException(403, "Enrol in this course first.")
     if item.revision != revision:
         raise HTTPException(409, "Lesson changed. Reload before continuing.")
     return item
@@ -139,10 +183,19 @@ def lesson_by_id(lesson, revision):
 @app.get("/api/me")
 def home(user=Depends(account)):
     with engine.connect() as db:
+        enrolled = memberships(db, user.id)
+
+        def visible(r):
+            return (
+                r.lesson in lessons
+                and r.revision == lessons[r.lesson].revision
+                and (not restricted[r.lesson] or restricted[r.lesson] in enrolled)
+            )
+
         saved = {
             r.lesson: {**json.loads(r.payload), "version": r.version}
             for r in db.execute(select(states).where(states.c.learner == user.id))
-            if r.lesson in lessons and r.revision == lessons[r.lesson].revision
+            if visible(r)
         }
         results = [
             dict(lesson=r.lesson, **json.loads(r.payload))
@@ -151,9 +204,14 @@ def home(user=Depends(account)):
                 .where(attempts.c.learner == user.id)
                 .order_by(attempts.c.created.desc())
             )
-            if r.lesson in lessons and r.revision == lessons[r.lesson].revision
+            if visible(r)
         ]
-    return {"name": user.name, "saved": saved, "results": results}
+    return {
+        "name": user.name,
+        "saved": saved,
+        "results": results,
+        "enrolled": sorted(enrolled),
+    }
 
 
 class Checkpoint(BaseModel):
@@ -168,7 +226,7 @@ class Checkpoint(BaseModel):
 
 @app.put("/api/checkpoints/{lesson}")
 def save(lesson: str, body: Checkpoint, user=Depends(account)):
-    item = lesson_by_id(lesson, body.revision)
+    item = lesson_by_id(lesson, body.revision, user)
     for c, v in zip(item.activity.controls, [body.x, body.y]):
         if not c.min <= v <= c.max:
             raise HTTPException(422, "Outside the supported range.")
@@ -204,7 +262,7 @@ class Answer(BaseModel):
 
 @app.post("/api/attempts/{lesson}")
 def grade(lesson: str, body: Answer, user=Depends(account)):
-    item = lesson_by_id(lesson, body.revision)
+    item = lesson_by_id(lesson, body.revision, user)
     key = dict(learner=user.id, request_id=str(body.request_id))
     result = dict(
         answer=body.answer,
@@ -241,4 +299,4 @@ def tutor_status(user=Depends(account)):
 
 @app.post("/api/tutor/{lesson}")
 def tutor_question(lesson: str, body: tutor.Question, user=Depends(account)):
-    return tutor.ask(user.id, lesson_by_id(lesson, body.revision), body)
+    return tutor.ask(user.id, lesson_by_id(lesson, body.revision, user), body)

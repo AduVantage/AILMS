@@ -1,0 +1,25 @@
+{
+  "id": "physics",
+  "title": "O Level Physics",
+  "revision": 1,
+  "track": "O Level",
+  "prerequisite": "Basic algebra",
+  "description": "Investigate motion and choose the force needed to accelerate a load.",
+  "modules": [
+    {
+      "title": "Forces and motion",
+      "lessons": [
+        {
+          "id": "motion",
+          "revision": 1,
+          "preview": true
+        },
+        {
+          "id": "traction",
+          "revision": 1,
+          "preview": false
+        }
+      ]
+    }
+  ]
+}

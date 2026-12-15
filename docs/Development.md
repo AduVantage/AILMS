@@ -48,7 +48,16 @@ The browser check covers registration, lesson navigation, interactive bounds, sa
 
 ## Editorial workflow
 
-Use an existing JSON document under content as a template. Keep drafts outside that directory. Run `python -m apps.studio path/to/draft.json` to validate it and review the source declarations. Increment revision when content changes. A human must verify rights, outcomes, mathematical answers, accessibility and all interactive bounds before moving a file into content. Files in that directory load at API startup and are available to all visitors. This preview has no automatic publication or AI generation.
+1. Prepare a course outline under `content/courses` with ordered modules. Reference every lesson exactly once by ID and revision. Mark only the first lesson as a preview.
+2. Collect resources in a matching course pack under `resources`. Map each extract to lesson IDs. For external material record provenance in the reference field. Link-only records must have no extract and never count toward coverage. Use only original or redistributable examples in this public repository. The resource directory stays outside the API image.
+3. Run `python -m apps.studio --plan analytics` to produce lesson briefs from the current outline, goals and reusable extracts. Use `--resources path/to/packs` for a separate local source directory. This first implementation requires lesson templates. It performs no web discovery, model calls or automatic publication.
+4. Keep drafts outside content. Run `python -m apps.studio path/to/draft.json` to validate a single draft. Increment lesson and course revisions for changes. A human must verify rights, outcomes, mathematical answers, accessibility and interactive bounds. After updating the local release set, run `python -m apps.studio` before committing. This checks the source declarations for every lesson. It cannot establish factual accuracy or legal permission.
+
+## Pilot enrolment
+
+Migration 003 adds account-specific course enrolments. The outline is public. GET /api/catalogue returns preview lessons only. PUT /api/courses/{course}/enrol/{revision} grants the signed-in test account access to that revision without a payment. Repeated calls are safe. Lesson retrieval, checkpoints, grading and tutor requests enforce course access in the API. My learning includes enrolled courses and previews with saved work. Any correct practice submission counts as a pass and a correct unassisted submission takes precedence. Assistance remains self-reported for practice.
+
+Each subject has one active release. Changing the course revision requires fresh enrolment. Prior records remain in the database. Retaining playable earlier releases, withdrawal, payment verification and reviewed migration are outstanding. Do not use this flow for commercial access.
 
 The API omits private grading fields from its response. This public repository contains original demonstration answers. Never commit protected question banks, proprietary sources, user data or keys. Progress belongs to an account, lesson and revision. The current app displays only the active revision and retains earlier records. Use **Save progress** before leaving a lesson.
 
