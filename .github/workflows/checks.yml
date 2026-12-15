@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - run: pip install -r apps/api/requirements.txt playwright
@@ -18,6 +18,7 @@ jobs:
       - name: Test the composed application
         run: |
           export ACADEMY_DB_PASSWORD="$(openssl rand -hex 24)"
-          docker compose up -d --build --wait
-          curl --retry 15 --retry-connrefused --retry-delay 2 --fail http://127.0.0.1:3000/api/health
+          trap 'docker compose logs --tail=60 web api' ERR
+          docker compose up -d --build --wait --wait-timeout 180
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/health
           python tests/browser.py
