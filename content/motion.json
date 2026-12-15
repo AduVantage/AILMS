@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "motion",
+  "revision": 1,
+  "course": "O Level Physics",
+  "topic": "Forces and motion",
+  "title": "Force and acceleration",
+  "goal": "Predict how a change in mass affects motion under a fixed net force.",
+  "body": "A cart of mass 2 kg experiences a net force of 10 N. Its acceleration is 5 m/s². The same force on a cart twice as heavy produces half the acceleration. Net force already accounts for resistance.",
+  "formula": "a = Fₙₑₜ ÷ m",
+  "instruction": "Hold force at 10 N and double the mass. Try zero force and observe the acceleration. Zero acceleration means constant velocity, which can include rest.",
+  "activity": {
+    "kind": "motion",
+    "controls": [
+      {
+        "label": "Net force (N)",
+        "min": 0,
+        "max": 50,
+        "initial": 10
+      },
+      {
+        "label": "Mass (kg)",
+        "min": 1,
+        "max": 20,
+        "initial": 2
+      }
+    ]
+  },
+  "check": {
+    "question": "A 5 kg cart experiences a net force of 20 N. What is its acceleration?",
+    "unit": "m/s²",
+    "hint": "Divide the net force in newtons by the mass in kilograms. Check your units."
+  },
+  "private": {
+    "answer": 4,
+    "sources": [
+      {
+        "title": "AduVantage original worked example",
+        "rights": "original"
+      }
+    ]
+  }
+}

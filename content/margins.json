@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "margins",
+  "revision": 1,
+  "course": "Data Analytics",
+  "topic": "Business metrics",
+  "title": "Gross profit margin",
+  "goal": "Measure how much of each sale remains after the cost of goods.",
+  "body": "A shop sells a bag for $80. Buying it from the supplier costs $48. The gross profit is $32. To compare products at different prices, divide that profit by the selling price. The margin is 40%.",
+  "formula": "Margin = (price − cost) ÷ price × 100",
+  "instruction": "Raise the selling price while keeping cost fixed. Then change the cost until the margin turns negative.",
+  "activity": {
+    "kind": "margins",
+    "controls": [
+      {
+        "label": "Selling price ($)",
+        "min": 10,
+        "max": 200,
+        "initial": 80
+      },
+      {
+        "label": "Cost of goods ($)",
+        "min": 0,
+        "max": 200,
+        "initial": 48
+      }
+    ]
+  },
+  "check": {
+    "question": "A product sells for $120 and costs $90. What is its gross profit margin as a percentage?",
+    "unit": "%",
+    "hint": "Subtract the cost first. Use the selling price as the denominator. Dividing by cost gives markup."
+  },
+  "private": {
+    "answer": 25,
+    "sources": [
+      {
+        "title": "AduVantage original worked example",
+        "rights": "original"
+      }
+    ]
+  }
+}

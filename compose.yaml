@@ -1,0 +1,38 @@
+name: aduvantage
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: academy
+      POSTGRES_DB: academy
+      POSTGRES_PASSWORD: ${ACADEMY_DB_PASSWORD:?Set ACADEMY_DB_PASSWORD to a random hex string}
+    volumes:
+      - academy_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academy -d academy"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://academy:${ACADEMY_DB_PASSWORD}@db/academy
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 25
+  web:
+    build: ./apps/web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+volumes:
+  academy_db:

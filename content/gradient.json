@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "gradient",
+  "revision": 1,
+  "course": "AS & A Level Mathematics",
+  "topic": "Differentiation",
+  "title": "The gradient at a point",
+  "goal": "Explore how a tangent tracks the changing slope of a curve.",
+  "body": "On the curve y = x² the slope between x and x + h is ((x + h)² − x²) ÷ h. Simplifying gives 2x + h. As h approaches zero the slope approaches 2x. At x = 2 the gradient is 4.",
+  "formula": "y = x²     →     dy/dx = 2x",
+  "instruction": "Move the point across the vertex. Notice where the tangent is horizontal and how its direction changes.",
+  "activity": {
+    "kind": "gradient",
+    "controls": [
+      {
+        "label": "Position (x)",
+        "min": -4,
+        "max": 4,
+        "initial": 2
+      },
+      {
+        "label": "Graph range",
+        "min": 5,
+        "max": 9,
+        "initial": 6
+      }
+    ]
+  },
+  "check": {
+    "question": "What is the gradient of y = x² at x = −3?",
+    "unit": "slope",
+    "hint": "Use the derivative at the specified x. The square gives the height of the point, not its gradient."
+  },
+  "private": {
+    "answer": -6,
+    "sources": [
+      {
+        "title": "AduVantage original worked example",
+        "rights": "original"
+      }
+    ]
+  }
+}

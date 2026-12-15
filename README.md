@@ -12,7 +12,7 @@ The platform will bring coursework, practical labs and assessments into one work
 
 ## Repository
 
-AILMS is the product and engineering repository for AduVantage. The project is in the architecture review stage.
+AILMS is the product and engineering repository for AduVantage. The first development build includes a responsive lesson catalogue, test accounts, interactive exercises, saved notes and progress, and server-graded practice. The initial examples cover business metrics, physics and mathematics.
 
 | Documentation | Scope |
 |---|---|

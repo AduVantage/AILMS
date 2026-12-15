@@ -1,0 +1,13 @@
+**
+!apps/
+!apps/api/
+!apps/api/**
+!apps/studio/
+!apps/studio/**
+!alembic.ini
+!migrations/
+!migrations/**
+!content/
+!content/**
+**/__pycache__
+**/*.pyc
