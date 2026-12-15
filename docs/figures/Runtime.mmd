@@ -1,0 +1,18 @@
+flowchart TD
+    n0["Browser UI"]
+    n1["Academy API"]
+    n2["PostgreSQL"]
+    n3["Activity sandbox"]
+    n4["Tutor adapter"]
+    n5["OpenMAIC runtime"]
+    n6["Approved assets"]
+    n7["Model provider"]
+    n8["Metered gateway"]
+    n0 --> n1
+    n1 --> n2
+    n0 --> n3
+    n1 --> n4
+    n4 --> n5
+    n5 --> n8
+    n8 --> n7
+    n6 --> n3

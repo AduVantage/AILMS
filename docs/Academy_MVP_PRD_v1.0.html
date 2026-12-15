@@ -1,0 +1,273 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Academy · MVP requirements</title><style>*{box-sizing:border-box}html{scroll-padding-top:20px}body{background:#f1f4f6;color:#233e51;margin:0;font:16px/1.62 'Segoe UI',Arial,sans-serif}aside{position:fixed;left:0;top:0;width:245px;height:100vh;overflow:auto;background:#112d43;padding:32px 18px;color:white}aside a{display:block;color:#e1eef4;text-decoration:none;padding:7px 10px;border-radius:6px;font-size:14px}aside a:hover,aside a.active{background:#185457;color:white}aside b{display:block;color:#72d4bc;letter-spacing:2px;font-size:12px;margin:0 8px 14px}aside small{display:block;margin:18px 10px 6px;color:#93b5c8;font-size:12px}main{margin-left:245px;padding:26px 4%}article{max-width:1080px;margin:0 auto 28px;background:white;padding:4% 5%;border-top:5px solid #158578;border-radius:10px}h1,h2,h3{color:#112d43;line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(30px,3.4vw,48px);margin:8px 0 19px}h2{font-size:26px;margin:46px 0 16px;padding-top:17px;border-top:1px solid #d8e4e9}h3{font-size:21px;margin:32px 0 12px;color:#08675d}a{color:#00695d;text-underline-offset:3px}p,li{max-width:90ch}li{margin:9px 0}strong{color:#173852}table{border-collapse:collapse;font-size:14px;line-height:1.52;width:100%}.tab{overflow:auto;margin:18px 0}td,th{padding:12px;vertical-align:top;text-align:left;border-bottom:1px solid #d9e3e9;min-width:83px}th{background:#183650;color:white}tr:nth-child(even){background:#f1f6f7}td:first-child{font-weight:600;color:#13445a}pre{padding:18px;background:#122e42;color:#d9f8ed;overflow:auto;border-radius:9px;font-size:14px}svg{display:block;width:100%;min-width:650px}.fig{overflow:auto}details{color:#08675d;font-size:13px;margin:6px 0 24px}summary{cursor:pointer}article>small{color:#0b7266;font-weight:bold;letter-spacing:1.8px} @media(max-width:860px){aside{position:static;width:100%;height:auto;padding:15px}aside a{display:inline-block;padding:5px 8px}aside small{display:none}main{margin:0;padding:10px}article{padding:22px 16px}td{min-width:120px}}@media print{aside,details{display:none}body{background:white;font-size:11pt}main{padding:0;margin:0}article{padding:0;break-before:page}article:first-child{break-before:auto}h1,h2,h3{break-after:avoid}tr,.fig{break-inside:avoid}svg{min-width:0}td,th{min-width:0;font-size:9pt;padding:6px}.tab,pre{overflow:visible}pre{white-space:pre-wrap}}</style></head><body><aside><b>ACADEMY / 1.0</b><a href="#MVP">MVP requirements</a><a href="#MVP-446">1 · Release boundary</a><a href="#MVP-3428">2 · Who uses it</a><a href="#MVP-4675">3 · Acceptance demonstration</a><a href="#MVP-9632">4 · Functional requirements and pass conditions</a><a href="#MVP-16458">5 · Initial course inventory</a><a href="#MVP-17810">6 · What remains in the full product</a><a href="#MVP-18404">7 · Release review</a></aside><main><article id="MVP"><small>MVP REQUIREMENTS</small><h1>Academy MVP</h1>
+<p><strong>Standalone product requirements · 1.0 · 15 December 2026 · Proposed release contract</strong></p>
+<p>A learner previews an interactive concept, enrols, completes a practical task and resumes on a second device. They can buy a hint about their actual mistake. A course editor can replace a faulty exercise without erasing anyone’s work. These are the two journeys the first commercial release must demonstrate.</p>
+<h2 id="MVP-446">1 · Release boundary</h2>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>What is usable</th>
+<th>Exit evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Integration proof</td>
+<td>One manually built Newton’s law lesson, two synthetic learners, one real tutor integration attempt</td>
+<td>Recorded native replay with inference blocked, an annotated tutor trace and a version-change test</td>
+</tr>
+<tr>
+<td>Private alpha</td>
+<td>Physics, Python and mathematics modules with original exercises, a curated source collection and author review</td>
+<td>Each module has at least one complete teaching, practice and assessment sequence. Independent reviewer reproduces the answer.</td>
+</tr>
+<tr>
+<td>Paid MVP</td>
+<td>Proposed first offer of Python and Data Analytics plus O Level Physics and AS/A Level Mathematics where appropriate approvals are complete</td>
+<td>Every listed product has reviewed coverage of its advertised scope, working payment and support, accessible preview and a capped tutor. Incomplete modules are labelled pilots.</td>
+</tr>
+<tr>
+<td>Catalogue completion</td>
+<td>10–12 professional courses and six academic courses</td>
+<td>Publish only courses whose coverage matrix, labs, assessments, rights and operating costs have passed review.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The four-title launch is a proposal. A pilot lesson does not count as a finished subject. If school enrolment is not yet approved, offer eligible adult technical courses first and hold the school track in private review.</p>
+<div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 242"><title>Proposed catalogue at the upper target</title><rect width="880" height="242" fill="#f0f4f6" rx="16"/><g font-family="Arial" font-size="18" fill="#183650"><text x="30" y="40" font-weight="bold">18 proposed courses by publication wave</text><text x="30" y="92">Wave 1</text><rect x="130" y="69" width="144" height="36" fill="#183650"/><text x="202.0" y="93" text-anchor="middle" fill="white">2 tech</text><rect x="274" y="69" width="144" height="36" fill="#04675f"/><text x="346.0" y="93" text-anchor="middle" fill="white">2 academic</text><text x="433" y="93">4</text><text x="30" y="148">Wave 2</text><rect x="130" y="125" width="216" height="36" fill="#183650"/><text x="238.0" y="149" text-anchor="middle" fill="white">3 tech</text><rect x="346" y="125" width="144" height="36" fill="#04675f"/><text x="418.0" y="149" text-anchor="middle" fill="white">2 academic</text><text x="505" y="149">5</text><text x="30" y="204">Wave 3</text><rect x="130" y="181" width="504" height="36" fill="#183650"/><text x="382.0" y="205" text-anchor="middle" fill="white">7 tech</text><rect x="634" y="181" width="144" height="36" fill="#04675f"/><text x="706.0" y="205" text-anchor="middle" fill="white">2 academic</text><text x="793" y="205">9</text></g></svg></div>
+<details><summary>View editable data</summary><pre>Wave,Technical,Academic
+1,2,2
+2,3,2
+3,7,2
+</pre></details>
+<h2 id="MVP-3428">2 · Who uses it</h2>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>May do</th>
+<th>Must not do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visitor</td>
+<td>Search, compare, read a marked preview</td>
+<td>Open paid assets by guessing an address or start unpriced inference</td>
+</tr>
+<tr>
+<td>Learner</td>
+<td>Study entitled content, manage own notes, pay for help, view results</td>
+<td>Change grading keys, another learner’s state or released content</td>
+</tr>
+<tr>
+<td>Guardian where applicable</td>
+<td>Approve agreed spending limits and inspect authorized progress</td>
+<td>Receive unrestricted private chats or unrelated records</td>
+</tr>
+<tr>
+<td>Curator and author</td>
+<td>Supply sources, edit drafts, run budgeted production jobs</td>
+<td>Access learner conversations as production input</td>
+</tr>
+<tr>
+<td>Reviewer and publisher</td>
+<td>Inspect evidence, approve a precise revision, release or withdraw</td>
+<td>Bypass a failed required check without an auditable resolution</td>
+</tr>
+<tr>
+<td>Operator</td>
+<td>Reconcile payments, inspect failures and manage access under assigned privileges</td>
+<td>Edit grades, access private material or spend funds through unrestricted admin controls</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="MVP-4675">3 · Acceptance demonstration</h2>
+<p><strong>O Level Physics · Newton’s second law.</strong> A learner selects a 2 kg cart and applies 10 N. They enter 20 m/s². The activity marks this as incorrect and saves the attempt. The free explanation asks what should happen when mass doubles at fixed force. The learner can adjust the controls and try again without using AI.</p>
+<p>If they ask the tutor, show a maximum fee and what will be shared. After approval, pass the current diagram, values, units and submitted answer. The tutor asks whether the learner multiplied or divided and highlights the mass term. It must never receive an unpublished answer key. The learner dismisses it and independently solves 20 N on 5 kg. Keep the first attempt, assistance and later result separately. A second learner sees their own untouched activity.</p>
+<div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 344" role="img"><title>Learner</title><rect width="930" height="344" rx="18" fill="#f0f4f6"/><defs><marker id="arrLearner" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4 0 8Z" fill="#45768a"/></marker></defs><rect x="30" y="21" width="262" height="68" rx="11" fill="#183650"/><text x="161" y="61" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Open exercise</text><rect x="334" y="21" width="262" height="68" rx="11" fill="#183650"/><text x="465" y="61" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Submit answer</text><rect x="638" y="21" width="262" height="68" rx="11" fill="#183650"/><text x="769" y="61" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Prepared feedback</text><rect x="30" y="138" width="262" height="68" rx="11" fill="#04675f"/><text x="161" y="178" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Approved budget</text><rect x="334" y="138" width="262" height="68" rx="11" fill="#04675f"/><text x="465" y="178" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Request a hint</text><rect x="638" y="138" width="262" height="68" rx="11" fill="#04675f"/><text x="769" y="178" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Retry independently</text><rect x="30" y="255" width="262" height="68" rx="11" fill="#48547c"/><text x="161" y="295" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Tutor response</text><rect x="334" y="255" width="262" height="68" rx="11" fill="#48547c"/><text x="465" y="295" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Hand back control</text><rect x="638" y="255" width="262" height="68" rx="11" fill="#48547c"/><text x="769" y="295" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Record evidence</text><path d="M293.0 55.0 L333.0 55.0" stroke="#45768a" stroke-width="2.4" marker-end="url(#arrLearner)"/><path d="M597.0 55.0 L637.0 55.0" stroke="#45768a" stroke-width="2.4" marker-end="url(#arrLearner)"/><path d="M769.0 90.0 L769.0 137.0" stroke="#45768a" stroke-width="2.4" marker-end="url(#arrLearner)"/><path d="M465.0 90.0 L465.0 137.0" stroke="#45768a" stroke-width="2.4" marker-end="url(#arrLearner)"/><path d="M333.0 172.0 L293.0 172.0" stroke="#45768a" stroke-width="2.4" marker-end="url(#arrLearner)"/><path d="M161.0 207.0 L161.0 254.0" stroke="#45768a" stroke-width="2.4" marker-end="url(#arrLearner)"/><path d="M293.0 289.0 L333.0 289.0" stroke="#45768a" stroke-width="2.4" marker-end="url(#arrLearner)"/><path d="M597.0 289.0 L637.0 289.0" stroke="#45768a" stroke-width="2.4" marker-end="url(#arrLearner)"/><path d="M769.0 207.0 L769.0 254.0" stroke="#45768a" stroke-width="2.4" marker-end="url(#arrLearner)"/></svg></div>
+<details><summary>View editable Mermaid source</summary><pre>flowchart TD
+    n0[&quot;Open exercise&quot;]
+    n1[&quot;Submit answer&quot;]
+    n2[&quot;Prepared feedback&quot;]
+    n3[&quot;Approved budget&quot;]
+    n4[&quot;Request a hint&quot;]
+    n5[&quot;Retry independently&quot;]
+    n6[&quot;Tutor response&quot;]
+    n7[&quot;Hand back control&quot;]
+    n8[&quot;Record evidence&quot;]
+    n0 --&gt; n1
+    n1 --&gt; n2
+    n2 --&gt; n5
+    n1 --&gt; n4
+    n4 --&gt; n3
+    n3 --&gt; n6
+    n6 --&gt; n7
+    n7 --&gt; n8
+    n5 --&gt; n8
+</pre></details>
+<p><strong>Operator journey.</strong> A reviewer notices that the force control only reaches 20 N. A curator corrects the draft and records the reason. Publication is blocked until the interface reaches both 0 N and 50 N. After approval, a new learner receives revision 2. An enrolled student keeps revision 1 unless a release is withdrawn or a reviewed migration is accepted.</p>
+<h2 id="MVP-9632">4 · Functional requirements and pass conditions</h2>
+<p>The following IDs are stable across the release plan and test register. Each row sets a minimum acceptance check. Suggested thresholds may change after pilot measurement.</p>
+<h3>Find, buy and resume</h3>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pass condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M01</td>
+<td>Browse a responsive catalogue by role, subject, level or syllabus. Show objectives, prerequisites, required equipment, teaching language, version, price, included practice and optional AI charges.</td>
+<td>A signed-out visitor opens one marked preview and sees a clear enrolment action on the next restricted activity. A direct request for restricted content is denied.</td>
+</tr>
+<tr>
+<td>M02</td>
+<td>Provide accounts, course-specific entitlements, learner dashboard and scoped operator roles. Apply age and guardian policies before enabling restricted features.</td>
+<td>Two separate accounts complete different parts of the same course. Sign in from a clean browser and recover only the correct progress.</td>
+</tr>
+<tr>
+<td>M03</td>
+<td>Launch with single-course purchases and prepaid tutor credits. Keep order history, payment status, refunds and credit adjustments. Use a test processor during alpha.</td>
+<td>A duplicate payment callback grants exactly one entitlement. Cancellation grants none. A refunded course follows its disclosed access policy and preserves historical attempts.</td>
+</tr>
+<tr>
+<td>M04</td>
+<td>Provide an outline, reading canvas, simulation or lab, notes, bookmarks, next action and optional tutor drawer. Preserve the objective across modes.</td>
+<td>After closing during practice, reopen at the correct step. Switching devices recovers saved notes and the last acknowledged checkpoint. Display unsaved changes when offline.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Learn and demonstrate</h3>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pass condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M05</td>
+<td>Render a structured lesson with worked explanations, SVG, accessible formulas, a guided step, a fresh exercise, feedback and a summary. Include a text alternative to motion.</td>
+<td>Complete the full native lesson with OpenMAIC, model endpoints and the production worker unavailable. No student inference charge or provider request occurs.</td>
+</tr>
+<tr>
+<td>M06</td>
+<td>Offer browser exercises for Python, SQL and a validated interactive physics model. Show runtime limitations. Keep experiments resettable and isolated.</td>
+<td>Run changed Python input and check actual output. Query a small dataset. Through the physics UI verify (10,2), (20,5), (50,10), (0,8) give 5, 4, 5, 0 m/s². Reject nonpositive mass with an explanation.</td>
+</tr>
+<tr>
+<td>M07</td>
+<td>Preserve every submitted attempt, objective, version, score, rubric and help level. Distinguish lesson completion, assisted practice and independent assessment.</td>
+<td>Asking for a complete solution creates an assisted attempt. A fresh equivalent question can earn independent credit. Reloading or duplicate submission cannot improve a score.</td>
+</tr>
+<tr>
+<td>M08</td>
+<td>Provide practice quizzes, topic results, timed mock mode, review explanations, revision recommendations and a completion record. Store protected grading rules on the server.</td>
+<td>An interrupted mock retains its original deadline. A stale browser cannot extend it. A challenge records the learner’s dispute and reviewer decision. No exam-board accreditation is implied.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Teach on request and charge fairly</h3>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pass condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M09</td>
+<td>Offer a scoped tutor on eligible activities. Explain, simplify, ask a guiding question, point to a diagram or explain a submitted answer. Default to text and SVG.</td>
+<td>The tutor adapts to two different submitted answers on the same scene, identifies the correct element and references the released lesson. Switching learner or version clears incompatible context.</td>
+</tr>
+<tr>
+<td>M10</td>
+<td>Test OpenMAIC as the first live teaching engine. Require an independent client, a tool-capable model route and a restricted action vocabulary. Advanced discussion is opt-in.</td>
+<td>From a manually authored lesson, receive a streamed explanation and render one validated visual action. Reject stale or unknown actions. A service outage leaves the lesson usable and offers prepared help.</td>
+</tr>
+<tr>
+<td>M11</td>
+<td>Require a quoted maximum or explicit bounded grant, prepaid balance, session ceiling and receipts. Record production costs separately. Replaying existing explanations is included.</td>
+<td>With 3 credits remaining, two simultaneous 2-credit requests cannot both start. One question involving several agents never exceeds its approved ceiling. A retry cannot charge twice. A failed turn with no usable result is released or credited under the proposed pilot policy.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Produce, approve and operate</h3>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pass condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M12</td>
+<td>Start with human-curated per-course sources, rights and a coverage map. Permit manual content creation and optional AI drafting. Highlight unsupported claims or missing source coverage.</td>
+<td>Upload an operator-selected collection, exclude one link-only item from ingestion and replace one failed lesson while all approved siblings remain unchanged. No automatic web discovery occurs.</td>
+</tr>
+<tr>
+<td>M13</td>
+<td>Validate package structure, source permissions, accuracy, accessible alternatives, runnable exercises and grading. Require human sign-off on the digest before release.</td>
+<td>Modify one asset after approval. The altered release is rejected. Republish a corrected version and demonstrate withdrawal, rollback and student history retention.</td>
+</tr>
+<tr>
+<td>M14</td>
+<td>Provide dashboards for drafts, quality issues, progress, tutor usage, provider expenditure and refunds. Give learners a help and reporting path.</td>
+<td>Trace a complaint from course revision and attempt to review outcome or billing correction using IDs without exposing other learners’ conversations.</td>
+</tr>
+<tr>
+<td>M15</td>
+<td>Bind each academic offering to a board, subject, examination year and paper route. Support original questions, verified rights and reviewed marking.</td>
+<td>A reviewer sees outcomes lacking examples, practice or assessment. Missing coverage blocks a full-course claim. Missing age or provider approval disables external tutoring for affected learners.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="MVP-16458">5 · Initial course inventory</h2>
+<p>The 12 technical titles below are proposed production slots. Wave order prioritizes reusable labs. The two most infrastructure-dependent courses may follow the first ten. Any changes to titles or the four-course paid beta require a catalogue decision.</p>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Wave</th>
+<th>Technical courses</th>
+<th>Academic courses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Python Programming, Data Analytics with AI</td>
+<td>O Level Physics 5054, AS/A Level Mathematics 9709</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SQL and Database Engineering, DevOps Engineering, Generative AI and Agent Development</td>
+<td>O Level Mathematics D 4024, O Level Computer Science 2210</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Excel and Power BI, Full-Stack Web Development, AWS Cloud Engineering, AI and Machine Learning Engineering, Data Engineering, Cybersecurity Fundamentals, AI Automation with n8n</td>
+<td>AS/A Level Physics 9702, AS/A Level Computer Science 9618</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cambridge is the working assumption. Confirm exam sessions, options, syllabus revisions, asset permissions and practical requirements per course before marketing. Break AS and A2 pathways out within each advanced subject. A simulation’s limitations must be visible wherever a real practical is required.</p>
+<h2 id="MVP-17810">6 · What remains in the full product</h2>
+<p>The master PRD retains autonomous market discovery, student-defined programmes, advanced adaptive graphs, a lifelong passport, collaboration, screen control, desktop and native mobile apps, personal playgrounds, generated-on-demand simulators, voice and avatars, live human instruction as an open option, AI handwriting review, complete offline synchronization, subscriptions and enterprise options. The MVP supports responsive web, curated publication and narrow classroom interactions. Future features must not be advertised as available.</p>
+<h2 id="MVP-18404">7 · Release review</h2>
+<ul>
+<li><strong>Required</strong> — all applicable M01–M15 tests pass for the release. No unresolved wrong reference answers, cross-account disclosure, duplicate charges or unreviewed content. Withhold a failing course or feature. Do not relabel a reduced release as the full MVP.</li>
+<li><strong>Proposed pilot targets</strong> — 50 concurrent readers and 5 concurrent tutor streams. On a recorded test network, p95 lesson usability under 3 seconds for a cached small lesson, p95 first visible tutor text under 8 seconds, and acknowledged checkpoint writes under 1 second. Report slow and failed requests separately. These are targets, not measurements.</li>
+<li><strong>Measure value</strong> — among learners starting a module, report how many pass an unseen task within 30 days. Track pre/post improvement, hint use, reported content errors, active learning cost, refund rates and time to approve each lesson. Preserve denominators and separate assisted results.</li>
+<li><strong>Decisions before collecting money</strong> — merchant and currency, payment provider, adult and minor eligibility, guardian workflow, refund rules, external processing permissions, credit pricing and support ownership. Use sandbox transactions and synthetic identities until these decisions are resolved.</li>
+</ul>
+</article></main></body></html>

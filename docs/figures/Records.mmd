@@ -1,0 +1,19 @@
+flowchart TD
+    n0["Account"]
+    n1["Enrolment"]
+    n2["Pinned release"]
+    n3["Tutor session"]
+    n4["Attempt"]
+    n5["Activity"]
+    n6["Turn and grant"]
+    n7["Usage and receipt"]
+    n8["Evidence"]
+    n0 --> n1
+    n1 --> n2
+    n2 --> n5
+    n5 --> n4
+    n1 --> n4
+    n0 --> n3
+    n3 --> n6
+    n6 --> n7
+    n4 --> n8

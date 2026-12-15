@@ -1,0 +1,13 @@
+Test,Requirements,Expected evidence,Status,Evidence location
+E01,M01 M02 M03,"Preview reachable, private files denied, sandbox checkout succeeds once, duplicate callback ignored, refund recorded and policy applied.",Not run,
+E02,M04 M05,"Clean learner browser with external inference disabled. Visit every scene, practice, reload and resume elsewhere. Model proxy sees zero requests.",Not run,
+E03,M06,"Slider and display values from actual UI, including 0 and 50 N. Changed input produces new Python and SQL output. No formula-only pass.",Not run,
+E04,M07 M08,Assisted solution followed by independent variation. Duplicate response and clock change do not create a second pass or extend a mock.,Not run,
+E05,M09 M10,"Manually constructed lesson, contextual distinction between wrong answers, one permitted visual cue, scene switch and rejected stale event.",Not run,
+E06,M10 M11,"Tutor error before output, cancellation and a retry with child calls. Match request IDs to provider usage and one learner receipt.",Not run,
+E07,M11 M14,"Parallel spend attempts exceed remaining balance. Verify cap, released holds, no duplicate charge and traceable support correction.",Not run,
+E08,M12 M13,"Block unlicensed ingestion, generate only from approved sources, reject an altered release, reapprove, roll back, preserve saved attempt.",Not run,
+E09,M02 M15,Ineligible learner receives no external AI processing. Guardian cannot access another family. An incomplete syllabus blocks the full-course label.,Not run,
+E10,M04 M13 M14,"Restore database and asset store in staging, verify digests, resume pinned lessons and reconcile balances against the pre-backup ledger.",Not run,
+E11,M05 M09 M10,"Compare clean standalone playback, private tutor integration and native playback. List missing scene types and independent fallback by block.",Not run,
+E12,M01–M15,"Capture performance percentiles and errors under the proposed load. Keyboard and narrow-screen review, support escalation, cost per completed lesson and signed release review.",Not run,

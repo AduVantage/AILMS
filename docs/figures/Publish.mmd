@@ -1,0 +1,18 @@
+flowchart TD
+    n0["Curate resources"]
+    n1["Draft and validate"]
+    n2["Human review"]
+    n3["Active enrolment"]
+    n4["Version pointer"]
+    n5["Sealed release"]
+    n6["Earlier evidence"]
+    n7["Review migration"]
+    n8["New enrolment"]
+    n0 --> n1
+    n1 --> n2
+    n2 --> n5
+    n5 --> n4
+    n4 --> n3
+    n3 --> n6
+    n4 --> n7
+    n5 --> n8

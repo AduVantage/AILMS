@@ -1,0 +1,8 @@
+flowchart LR
+    S0["Launch instance"]
+    S1["Checkpoint work"]
+    S0 --> S1
+    S2["Suspend compute"]
+    S1 --> S2
+    S3["Restore or reset"]
+    S2 --> S3
