@@ -1,0 +1,14 @@
+{
+  "course": "programming",
+  "sources": [
+    {
+      "title": "AduVantage sales ledger",
+      "rights": "original",
+      "lessons": [
+        "python-sales",
+        "sql-sales"
+      ],
+      "extract": "For two order amounts of 15 and 25 the total is 40. The Python expression sum(amounts) adds numeric list entries. SELECT SUM(amount) FROM sales adds the non-null values in the amount column. WHERE filters rows before aggregation."
+    }
+  ]
+}

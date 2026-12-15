@@ -220,6 +220,7 @@ class Checkpoint(BaseModel):
     x: int
     y: int
     note: str = Field(max_length=3000)
+    code: str = Field(default="", max_length=4000)
 
 
 @app.put("/api/checkpoints/{lesson}")

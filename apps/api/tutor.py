@@ -30,6 +30,7 @@ class Question(BaseModel):
     x: int = Field(strict=True)
     y: int = Field(strict=True)
     question: str = Field(min_length=1, max_length=600)
+    lab_result: Literal["passed", "mismatch", "error", "timeout"] | None = None
 
 
 def balance(db, uid, mode):
@@ -102,6 +103,7 @@ def ask(uid, item, q):
         lesson=item.public(),
         step=["learn", "experiment", "check"][q.step],
         controls=controls,
+        lab_result=q.lab_result if item.activity.kind in ("python", "sql") else None,
         last=json.loads(last) if last else None,
     )
     try:

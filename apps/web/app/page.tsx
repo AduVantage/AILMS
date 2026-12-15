@@ -1,9 +1,10 @@
 'use client'
 import {useState,useEffect} from 'react'
+import Lab,{starter} from './lab'
 
 type Control={label:string,min:number,max:number,initial:number}
 type Lesson={id:string,course:string,revision:number,title:string,topic:string,goal:string,body:string,formula:string,instruction:string,activity:{kind:string,controls:Control[]},check:{question:string,unit:string,hint:string}}
-type Progress={version:number,revision:number,step:number,x:number,y:number,note:string}
+type Progress={version:number,revision:number,step:number,x:number,y:number,note:string,code?:string}
 type Attempt={lesson:string,correct:boolean,answer:number,assisted:boolean}
 type User={name:string,saved:Record<string,Progress>,results:Attempt[],enrolled:string[]}
 
@@ -16,6 +17,12 @@ async function request(path:string, data?:object, method=data?'POST':'GET'){
 }
 
 function Drawing({kind,x,y}:{kind:string,x:number,y:number}){
+  if(kind==='python'||kind==='sql')return <svg className="art gradient" viewBox="0 0 360 204" aria-hidden="true">
+    <rect x="42" y="34" width="276" height="136" rx="13" fill="#112e2b"/>
+    {[0,1,2].map(i=><circle key={i} cx={62+i*14} cy="51" r="4" fill={['#ff845c','#ffd381','#bcdf8d'][i]}/>)}
+    <text x="60" y="97" fontFamily="monospace" fontSize="18" fill="#ddf19b">{kind==='python'?'› sum(amounts)':'› SELECT SUM(amount)'}</text>
+    <text x="60" y="135" fontFamily="monospace" fontSize="21" fill="white">{kind==='python'?'40 _':'  FROM sales;'}</text>
+  </svg>
   const r=88/(y*y)
   return <svg className={'art '+kind} viewBox="0 0 360 204" aria-hidden="true">
     <defs><pattern id={'dots-'+kind} width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="currentColor" opacity=".23"/></pattern></defs>
@@ -159,12 +166,12 @@ export default function Academy(){
 
 type Wallet={provider:'off'|'demo'|'deepseek'|'openmaic',remaining:number,available:boolean}
 
-function Tutor({lesson,context,busy,wait,assist,count}:{lesson:string,context:Pick<Progress,'x'|'y'|'step'|'revision'>,busy:boolean,wait:(b:boolean)=>void,assist:()=>void,count:number}){
+function Tutor({lesson,context,busy,wait,assist,count}:{lesson:string,context:Pick<Progress,'x'|'y'|'step'|'revision'>&{lab_result?:string},busy:boolean,wait:(b:boolean)=>void,assist:()=>void,count:number}){
   const [wallet,setWallet]=useState<Wallet|null>(null)
   const [question,write]=useState(''),[reply,show]=useState(''),[error,fail]=useState('')
   const [pending,setPending]=useState(false)
   const [retry,setRetry]=useState('')
-  useEffect(()=>{setRetry('');show('');fail('')},[context.x,context.y,context.step,count])
+  useEffect(()=>{setRetry('');show('');fail('')},[context.x,context.y,context.step,context.lab_result,count])
   useEffect(()=>{
     let active=true
     request('tutor').then(w=>{if(active)setWallet(w)}).catch(()=>{if(active)fail('Tutor unavailable. Prepared hints remain available in Check.')})
@@ -208,9 +215,11 @@ function Workspace({l,user,refresh,authorize,back}:{l:Lesson,user:User|null,refr
   const [hint,reveal]=useState(false),[value,input]=useState(''),[result,mark]=useState<Attempt|null>(null)
   const {step,x,y}=state
   const kind=l.activity.kind
+  const coding=kind==='python'||kind==='sql'
+  const [labResult,setLab]=useState<string>()
   const output=kind==='motion'?Number((x/y).toFixed(3))+' m/s²':kind==='gradient'?String(2*x):Number((100*(x-y)/x).toFixed(1))+'%'
   const count=user?.results.filter(q=>q.lesson===l.id).length||0
-  function change(p:Partial<Progress>){update({...state,...p});report('Unsaved changes')}
+  function change(p:Partial<Progress>){if('x' in p||'y' in p||'code' in p)setLab(undefined);update({...state,...p});report('Unsaved changes')}
   async function save(){
     if(!user){authorize();return}
     wait(true)
@@ -227,11 +236,14 @@ function Workspace({l,user,refresh,authorize,back}:{l:Lesson,user:User|null,refr
     {step===0&&<><p className="lead">{l.goal}</p><p>{l.body}</p><div className="formula">{l.formula}</div></>}
     {step===1&&<>
       <p>{l.instruction}</p>
-      <div className="experiment"><Drawing kind={kind} x={x} y={y}/><div>
+      <div className="experiment">{coding?<div className="formula">Change either order and rerun your code.</div>:<Drawing kind={kind} x={x} y={y}/>}<div>
+      {!coding&&<>
       <span className="tag">{kind==='motion'?'Acceleration':kind==='gradient'?'Gradient':'Gross margin'}</span>
       <output>{output}</output>
+      </>}
       {[a,b].map((c,i)=><label key={i}>{c.label} <b>{i?y:x}</b><input aria-label={c.label} type="range" disabled={busy} min={c.min} max={c.max} value={i?y:x} onChange={e=>change({[i?'y':'x']:Number(e.target.value)})}/></label>)}
       <button disabled={busy} onClick={()=>change({x:a.initial,y:b.initial})}>Reset values ↺</button></div></div>
+      {coding&&<Lab kind={kind} x={x} y={y} code={state.code??starter(kind)} change={code=>change({code})} result={setLab}/>}
     </>}
     {step<2?<button className="primary" disabled={busy} onClick={()=>change({step:step+1})}>{step===0?'Try the experiment':'Check understanding'} →</button>:
     <form onSubmit={async e=>{
@@ -255,7 +267,8 @@ function Workspace({l,user,refresh,authorize,back}:{l:Lesson,user:User|null,refr
     <button className="account" disabled={busy} onClick={save}>{user?'Save progress':'Sign in to save'}</button>
     <p role="status">{message||'Save your notes, current step and experiment values before leaving.'}</p>
     {user&&<small>Practice attempts · {count}</small>}
-    {user&&<Tutor key={user.name} count={count} lesson={l.id} context={{x,y,step,revision:l.revision}} busy={busy} wait={wait} assist={()=>coach(true)}/>}
+    {labResult&&<p>Lab status shared with tutor · {labResult}</p>}
+    {user&&<Tutor key={user.name} count={count} lesson={l.id} context={{x,y,step,revision:l.revision,lab_result:labResult}} busy={busy} wait={wait} assist={()=>coach(true)}/>}
     </aside></div>
   </section>
 }

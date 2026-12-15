@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "python-sales",
+  "revision": 1,
+  "course": "Python & SQL for Analytics",
+  "topic": "Sales aggregation",
+  "title": "Total a list in Python",
+  "goal": "Use a list and sum to calculate revenue from individual orders.",
+  "body": "A list keeps several values in order. For example, amounts = [6, 9] records two orders. sum(amounts) returns 15. Use print to send this number to the output panel. Run the starter, then replace its first-item lookup with a total.",
+  "formula": "print(sum(amounts))",
+  "instruction": "Print the combined value of both orders. Change an order value and run your code again.",
+  "activity": {
+    "kind": "python",
+    "controls": [
+      {
+        "label": "Order A",
+        "min": 1,
+        "max": 100,
+        "initial": 15
+      },
+      {
+        "label": "Order B",
+        "min": 1,
+        "max": 100,
+        "initial": 25
+      }
+    ]
+  },
+  "check": {
+    "question": "What does print(sum([12, 8, 35])) print?",
+    "unit": "total",
+    "hint": "Add each list item once."
+  },
+  "private": {
+    "answer": 55,
+    "sources": [
+      {
+        "title": "AduVantage sales ledger",
+        "rights": "original"
+      }
+    ]
+  }
+}

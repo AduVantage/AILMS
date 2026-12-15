@@ -125,6 +125,8 @@ async def post(url, payload, headers):
 async def teach(mode, context, question, rid):
     if mode == "demo":
         lesson = context["lesson"]
+        if context.get("lab_result"):
+            return {"passed":"Change the first order and rerun. Does your expression still work?", "mismatch":"Check that you aggregate both orders and return just one number.","timeout":"Simplify the calculation to one aggregation and rerun.","error":"Reset the starter and check the variable or column name."}[context["lab_result"]],0
         if context["step"] == "experiment":
             a, b = context["controls"].items()
             return (

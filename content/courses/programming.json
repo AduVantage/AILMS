@@ -1,0 +1,25 @@
+{
+  "id": "programming",
+  "title": "Python & SQL for Analytics",
+  "revision": 1,
+  "track": "Professional",
+  "prerequisite": "Basic arithmetic",
+  "description": "Reconcile sales with Python lists and SQL queries in two browser labs.",
+  "modules": [
+    {
+      "title": "Sales aggregation",
+      "lessons": [
+        {
+          "id": "python-sales",
+          "revision": 1,
+          "preview": true
+        },
+        {
+          "id": "sql-sales",
+          "revision": 1,
+          "preview": false
+        }
+      ]
+    }
+  ]
+}

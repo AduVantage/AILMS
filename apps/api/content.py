@@ -30,7 +30,7 @@ class Control(Strict):
 
 
 class Lab(Strict):
-    kind: Literal["motion", "gradient", "margins"]
+    kind: Literal["motion", "gradient", "margins", "python", "sql"]
     controls: Annotated[list[Control], Field(min_length=2, max_length=2)]
 
     @model_validator(mode="after")

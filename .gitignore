@@ -14,3 +14,4 @@ playwright-report/
 next-env.d.ts
 .factory/
 *.academy.json
+apps/web/public/runtimes/

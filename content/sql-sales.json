@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "sql-sales",
+  "revision": 1,
+  "course": "Python & SQL for Analytics",
+  "topic": "Sales aggregation",
+  "title": "Aggregate rows in SQL",
+  "goal": "Use SUM and a filter to reconcile a small sales ledger.",
+  "body": "The sales table has one row per order. SELECT amount FROM sales returns the individual amounts. SUM(amount) combines all rows into one total. Add WHERE amount >= 20 before the semicolon to restrict the rows included.",
+  "formula": "SELECT SUM(amount) FROM sales;",
+  "instruction": "Return one number, the sum of both rows in sales(amount). Then experiment with a WHERE clause.",
+  "activity": {
+    "kind": "sql",
+    "controls": [
+      {
+        "label": "Order A",
+        "min": 1,
+        "max": 100,
+        "initial": 15
+      },
+      {
+        "label": "Order B",
+        "min": 1,
+        "max": 100,
+        "initial": 25
+      }
+    ]
+  },
+  "check": {
+    "question": "Amounts are 5, 10, 25 and 45. What does SUM(amount) return with WHERE amount >= 25?",
+    "unit": "total",
+    "hint": "Include the boundary value and all greater amounts."
+  },
+  "private": {
+    "answer": 70,
+    "sources": [
+      {
+        "title": "AduVantage sales ledger",
+        "rights": "original"
+      }
+    ]
+  }
+}

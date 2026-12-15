@@ -65,5 +65,28 @@ with sync_playwright() as w:
     p.get_by_text("2 of 2 passed · Enrolled").wait_for()
     click("Explore")
     assert p.evaluate("document.body.scrollWidth") == 390
+    p.set_viewport_size({"width": 1280, "height": 820})
+    p.locator("article").filter(has_text="Python & SQL").locator("button").click()
+    click("Enrol free")
+    p.get_by_text("Enrolled", exact=True).wait_for()
+    for start, solution in [
+        ("Start preview →", "print(sum(amounts))"),
+        ("Start lesson →", "SELECT SUM(amount) FROM sales;"),
+    ]:
+        click(start)
+        click("Try the experiment →")
+
+        def execute(expected):
+            click("Run code")
+            p.locator(".lab pre").filter(has_text=expected).wait_for(timeout=11000)
+
+        execute("Try again")
+        p.get_by_label("Lab code").fill(solution)
+        execute("40")
+        p.get_by_label("Order A").fill("20")
+        execute("45")
+        click("Reset code")
+        execute("Try again")
+        click("← Course outline")
     browser.close()
     print("Learner journey passed")
